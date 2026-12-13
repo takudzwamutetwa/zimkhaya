@@ -1,0 +1,1 @@
+{% autoescape off %}Hi {{ listing.lister_name }}, this is ZimKhaya. Someone is interested in your listing {{ listing.reference }} ({{ listing.title }}). Is it still available?{% endautoescape %}

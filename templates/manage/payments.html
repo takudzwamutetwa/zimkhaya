@@ -1,0 +1,39 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Payments</h1>
+<p class="muted">Check each reference against the EcoCash merchant statement{% if site.ecocash_number %} for {{ site.ecocash_number }}{% endif %}. Confirming unlocks contact for both people. Confirming twice changes nothing.</p>
+
+<h2 class="h2">Waiting to be checked ({{ waiting|length }})</h2>
+{% for fee in waiting %}
+<section class="card-box pay-row">
+<p class="qtitle">{{ fee.request.reference }} · {{ fee.request.listing.title }}</p>
+<p class="qmeta">Reference <strong>{{ fee.payer_reference }}</strong> · expected {{ fee.amount_usd|usd }} · seeker {{ fee.request.seeker_name }}, {{ fee.request.seeker_phone|national }} · sent {{ fee.reference_submitted_at|ago }}</p>
+<form method="post" action="{% url 'manage:payment_act' fee.pk %}" class="pay-form">
+{% csrf_token %}
+<label class="check"><input type="checkbox" name="seen" value="1"><span>I have seen this payment in the EcoCash statement</span></label>
+<div class="field"><label for="note-{{ fee.pk }}">Note <span class="opt">(optional)</span></label><input type="text" id="note-{{ fee.pk }}" name="note" maxlength="300"></div>
+<div class="btn-row">
+<button class="btn btn-primary" type="submit" name="action" value="confirm">Confirm and unlock</button>
+<button class="btn btn-outline" type="submit" name="action" value="reject">Not found</button>
+</div>
+</form>
+</section>
+{% empty %}
+<div class="panel"><p>Nothing is waiting.</p></div>
+{% endfor %}
+
+<h2 class="h2">Accepted, no reference yet ({{ awaiting_reference|length }})</h2>
+{% for fee in awaiting_reference %}
+<p class="qmeta">{{ fee.request.reference }} · {{ fee.request.listing.title }} · {{ fee.amount_usd|usd }} due{% if fee.status == "rejected" %} · last reference rejected{% endif %}</p>
+{% empty %}
+<p class="muted">None.</p>
+{% endfor %}
+
+<h2 class="h2">Recently confirmed</h2>
+{% for fee in recent %}
+<p class="qmeta">{{ fee.request.reference }} · {{ fee.amount_usd|usd }} · {{ fee.payer_reference }} · by {{ fee.confirmed_by.get_username|default:"system" }} {{ fee.confirmed_at|ago }}</p>
+{% empty %}
+<p class="muted">None yet.</p>
+{% endfor %}
+{% endblock %}

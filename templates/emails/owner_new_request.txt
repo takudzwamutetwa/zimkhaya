@@ -1,0 +1,10 @@
+Hello,
+
+Someone has asked to reach you about {{ listing.title }} ({{ listing.reference }}).
+
+Open your requests to accept or decline. Please accept only if the place is still available:
+{{ url }}
+
+You have until {{ req.expires_at|date:"j F Y" }} to answer. Their phone number stays hidden until you accept and the contact fee is paid.
+
+ZimKhaya

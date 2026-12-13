@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container section">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li><li><a href="{{ request.get_full_path }}" aria-current="page">Saved places</a></li></ol></nav>
+<h1 class="h1">Saved places</h1>
+<p class="muted">Saved on this device only. Clearing your browser data removes them.</p>
+<div class="grid grid-3" id="fav-grid" data-url="{% url 'listings:favourites_cards' %}" aria-live="polite"></div>
+<noscript><p class="alert alert-warning">{% icon "warning" %}<span>Saved places need JavaScript. You can still browse all places.</span></p></noscript>
+<p><a class="btn btn-secondary" href="{% url 'listings:search' %}">Browse places</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/favourites_page.js' %}" defer></script>{% endblock %}

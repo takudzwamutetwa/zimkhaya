@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container narrow wizard-wrap">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li><li><a href="{{ request.get_full_path }}" aria-current="page">List accommodation</a></li></ol></nav>
+<h1 class="h1">List accommodation</h1>
+<p class="muted">Free, takes about two minutes, no account needed. A person reviews every listing before it goes live.</p>
+{% url 'submissions:submit' as form_action %}
+{% include "submissions/_wizard.html" with form_action=form_action %}
+</div>
+{% endblock %}
+{% block body_class %}{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/locations.js' %}" defer></script><script src="{% static 'js/stepper.js' %}" defer></script>{% endblock %}

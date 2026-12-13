@@ -1,0 +1,49 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<p><a href="{% url 'manage:locations' %}">&larr; All locations</a></p>
+<h1 class="h1">{{ city.name }}{% if not city.is_active %} <span class="status-chip">Hidden</span>{% endif %}</h1>
+<p class="muted">{{ province_name|default:"No province set" }} &middot; {{ suburbs|length }} suburb{{ suburbs|length|pluralize }}</p>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "sliders" %}</span><h2>This town</h2></div>
+<div class="box-body">
+<form method="post" action="{% url 'manage:location_act' %}" class="toolbar">{% csrf_token %}
+<input type="hidden" name="city_id" value="{{ city.pk }}"><input type="hidden" name="back_city" value="{{ city.pk }}">
+<div class="field"><label for="rn">Name</label><input id="rn" name="name" value="{{ city.name }}" maxlength="60"></div>
+<button class="btn btn-outline" type="submit" name="action" value="rename_city">Rename</button>
+<div class="field"><label for="pv">Province</label><select id="pv" name="province">{% for value, label in provinces %}<option value="{{ value }}"{% if city.province == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<button class="btn btn-outline" type="submit" name="action" value="set_province">Save province</button>
+<button class="btn btn-secondary" type="submit" name="action" value="toggle_city">{% if city.is_active %}Hide from site{% else %}Show on site{% endif %}</button>
+</form></div></section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "building" %}</span><h2>Add suburbs</h2></div>
+<div class="box-body">
+<form method="post" action="{% url 'manage:location_act' %}" class="stack">{% csrf_token %}
+<input type="hidden" name="city_id" value="{{ city.pk }}"><input type="hidden" name="back_city" value="{{ city.pk }}">
+<div class="field"><label for="names">One suburb per line</label><textarea id="names" name="names" rows="5"></textarea><p class="hint">Names already in the list are skipped.</p></div>
+<button class="btn btn-primary" type="submit" name="action" value="add_suburbs">Add suburbs</button>
+</form></div></section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "pin" %}</span><h2>Suburbs</h2></div>
+<div class="box-body">
+{% if suburbs %}
+<ul class="queue loc-list">
+{% for s in suburbs %}
+<li class="qrow"><div class="qmain">
+<p class="qtitle">{{ s.name }}{% if not s.is_approved %} <span class="status-chip st-pending">Waiting</span>{% endif %}{% if not s.is_active %} <span class="status-chip">Hidden</span>{% endif %}</p>
+<p class="qmeta">{{ s.live }} live listing{{ s.live|pluralize }}</p>
+<form method="post" action="{% url 'manage:location_act' %}" class="inline-form">{% csrf_token %}
+<input type="hidden" name="suburb_id" value="{{ s.pk }}"><input type="hidden" name="back_city" value="{{ city.pk }}">
+<input name="name" value="{{ s.name }}" maxlength="80" aria-label="New name for {{ s.name }}">
+<button class="btn btn-outline btn-sm" type="submit" name="action" value="rename_suburb">Rename</button>
+<button class="btn btn-secondary btn-sm" type="submit" name="action" value="toggle_suburb">{% if s.is_active %}Hide{% else %}Show{% endif %}</button>
+{% if s.is_approved %}<select name="target_id" aria-label="Merge {{ s.name }} into"><option value="">Merge into&hellip;</option>{% for o in suburbs %}{% if o.pk != s.pk and o.is_approved %}<option value="{{ o.pk }}">{{ o.name }}</option>{% endif %}{% endfor %}</select><button class="btn btn-outline btn-sm" type="submit" name="action" value="merge_suburb">Merge</button>{% endif %}
+</form></div></li>
+{% endfor %}
+</ul>
+{% else %}<p class="muted">No suburbs yet. Add some above.</p>{% endif %}
+</div></section>
+{% endblock %}

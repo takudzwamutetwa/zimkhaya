@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container section">
+<h1 class="h1">This listing is no longer available</h1>
+<p>It may have been rented or taken down. Here are some places you might like instead.</p>
+{% if similar %}
+<div class="grid grid-4">{% for listing in similar %}{% include "listings/_card.html" with listing=listing %}{% endfor %}</div>
+{% endif %}
+<p class="btn-row"><a class="btn btn-primary" href="{% url 'listings:search' %}">Browse all places</a><a class="btn btn-secondary" href="{% url 'listings:home' %}">Home</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="page-head"><h1 class="h1">Properties</h1><a class="btn btn-primary btn-sm" href="{% url 'manage:create' %}">{% icon "plus" %}<span>Add a listing</span></a></div>
+<form class="toolbar" method="get" action="{% url 'manage:properties' %}">
+<div class="field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Reference, suburb, name or phone"></div>
+<div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<button class="btn btn-primary" type="submit">Filter</button>
+{% if q or status %}<a class="btn btn-secondary" href="{% url 'manage:properties' %}">Clear</a>{% endif %}
+</form>
+<p class="muted" aria-live="polite">{{ count }} propert{{ count|pluralize:"y,ies" }}</p>
+{% if page.object_list %}
+<ul class="queue">
+{% for listing in page %}
+<li class="qrow">
+<div class="qthumb">{% with c=listing.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="">{% else %}<span class="noimg">{% icon "image" %}</span>{% endif %}{% endwith %}</div>
+<div class="qmain">
+<a class="qtitle" href="{% url 'manage:detail' listing.pk %}">{{ listing.title }}</a>
+<p class="qmeta">{{ listing.reference }} &middot; {{ listing.suburb.name }} &middot; {{ listing.price_usd|usd }} &middot; {{ listing.lister_name }}</p>
+<p class="qflags">{% include "manage/_status.html" %}{% if listing.is_demo %}<span class="chip chip-gold">Sample</span>{% endif %}{% if listing.possible_duplicate_of_id %}<span class="chip chip-warn">Possible duplicate</span>{% endif %}{% if listing.last_confirmed_at %}<span class="muted" title="{{ listing.last_confirmed_at|fmt_date }}">confirmed {{ listing.last_confirmed_at|ago }}</span>{% endif %}</p>
+</div>
+<div class="qactions"><a class="btn btn-outline btn-sm" href="{% url 'manage:detail' listing.pk %}">Open</a></div>
+</li>
+{% endfor %}
+</ul>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty"><h3 class="h3">No properties match</h3><p>Try a different search or clear the filters.</p><a class="btn btn-primary" href="{% url 'manage:properties' %}">Clear filters</a></div>
+{% endif %}
+{% endblock %}

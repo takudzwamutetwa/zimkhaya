@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container section narrow">
+<h1 class="h1">{{ page_title }}</h1>
+<p>{{ stub_body }}</p>
+{% if admin_wa_url %}<p><a class="btn btn-primary" href="{{ admin_wa_url }}">{% icon "chat" %}<span>Message us on WhatsApp</span></a></p>{% endif %}
+<p><a class="btn btn-secondary" href="{% url 'listings:search' %}">Browse places</a></p>
+</div>
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Pending listings</h1>
+<p class="muted">Oldest first. Approve is offered only when there is a photo and no duplicate flag.</p>
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "clock" %}</span><h2>{{ page.paginator.count }} waiting</h2></div>
+{% if page.object_list %}
+<ul class="queue">{% for listing in page %}{% include "manage/_row.html" %}{% endfor %}</ul>
+{% else %}
+<div class="empty"><h3 class="h3">Nothing is waiting</h3><p>You are up to date.</p></div>
+{% endif %}
+</section>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

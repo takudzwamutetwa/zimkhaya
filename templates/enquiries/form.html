@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container narrow section">
+<nav class="crumbs" aria-label="Back to the listing"><a href="{{ listing.get_absolute_url }}">&larr; Back to the listing</a></nav>
+<h1 class="h1">Request Introduction</h1>
+
+<div class="summary-strip">
+<div class="summary-thumb">{% with c=listing.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="">{% else %}<span class="noimg">{% icon "image" %}</span>{% endif %}{% endwith %}</div>
+<div>
+<p class="summary-title">{{ listing.title }}</p>
+<p class="summary-price">{{ listing.price_usd|usd }} <span>/ month</span></p>
+<p class="card-loc">{% icon "pin" %}<span>{{ listing.location_label }}</span></p>
+</div>
+</div>
+
+<p>Tell us how to reach you. We check that the place is still available, then introduce you to the lister. Your details are only shared with the lister after you agree below.</p>
+
+{% if error_items or form.non_field_errors %}
+<div class="error-summary" role="alert" id="error-summary" tabindex="-1">
+<h2 class="h3">{% icon "warning" %}<span>Please check this</span></h2>
+<ul>
+{% for message in form.non_field_errors %}<li>{{ message }}</li>{% endfor %}
+{% for fid, label, message in error_items %}<li><a href="#{{ fid }}">{{ label }}: {{ message }}</a></li>{% endfor %}
+</ul>
+</div>
+{% endif %}
+
+<form method="post" class="panel" novalidate data-loading-form>
+{% csrf_token %}
+<div class="hp" inert><label for="id_website_url">Leave this empty</label>{{ form.website_url }}</div>
+{% include "submissions/_field.html" with field=form.seeker_name %}
+{% include "submissions/_field.html" with field=form.seeker_phone %}
+{% include "submissions/_field.html" with field=form.message %}
+<p class="hint counter" data-counter-out aria-live="polite"></p>
+{% include "submissions/_check_field.html" with field=form.consent %}
+<button class="btn btn-primary btn-block btn-lg" type="submit" data-submit>Send request</button>
+<p class="hint">Read our <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">Privacy</a> page. ZimKhaya never asks you for money.</p>
+</form>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/counter.js' %}" defer></script>{% endblock %}

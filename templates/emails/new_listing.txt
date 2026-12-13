@@ -1,0 +1,12 @@
+{% autoescape off %}{% if resubmitted %}A listing was changed and sent back for review.{% else %}A new listing is waiting for review.{% endif %}
+
+Reference: {{ listing.reference }}
+Title: {{ listing.title }}
+Suburb: {{ listing.suburb.name }}
+Rent: US${{ listing.price_usd }} per month
+Lister: {{ listing.lister_name }} ({{ listing.lister_role }}), {{ listing.lister_phone }}
+{% if listing.duplicate_note %}Possible duplicate: {{ listing.duplicate_note }}
+{% endif %}
+Review it here:
+{{ review_url }}
+{% endautoescape %}

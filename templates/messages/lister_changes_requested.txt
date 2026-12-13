@@ -1,0 +1,1 @@
+{% autoescape off %}Hi {{ name }}, this is ZimKhaya. We reviewed your listing {{ ref }} and need a few changes: {{ message }} Please open your private manage link to update it. If you cannot find the link, reply here and we will send a new one.{% endautoescape %}

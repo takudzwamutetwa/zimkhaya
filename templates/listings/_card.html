@@ -1,0 +1,17 @@
+{% load zimstay %}
+<article class="card">
+<div class="card-media">
+{% with cover=listing.cover %}
+{% if cover %}<img src="{{ cover.image_thumb.url }}" srcset="{{ cover.image_thumb.url }} 400w, {{ cover.image_medium.url }} 800w" sizes="(min-width: 80em) 17rem, (min-width: 64em) 22rem, (min-width: 48em) 50vw, 100vw" width="400" height="300" alt="{{ listing.title }}, cover photo" loading="{% if eager %}eager{% else %}lazy{% endif %}" decoding="async">{% else %}<div class="card-noimg">{% icon "image" %}<span>No photo</span></div>{% endif %}
+{% endwith %}
+{% if listing.is_demo %}<span class="chip chip-gold">Sample listing</span>{% elif listing.is_new %}<span class="chip chip-green">New</span>{% endif %}
+<p class="card-price-chip">{{ listing.price_usd|price_toggle }}<small> / month</small></p>
+<button type="button" class="fav-btn" data-fav="{{ listing.reference }}" aria-pressed="false" aria-label="Save {{ listing.title }}">{% icon "heart" %}</button>
+</div>
+<div class="card-body">
+<h3 class="card-title"><a class="card-link" href="{{ listing.get_absolute_url }}">{{ listing.title }}</a></h3>
+<p class="card-loc">{% icon "pin" %}<span>{{ listing.location_label }}</span></p>
+{% if listing.last_confirmed_at %}<p class="card-checked">{% icon "shield" %}<span>Checked {{ listing.last_confirmed_at|fmt_short }}</span></p>{% endif %}
+<p class="card-facts"><span title="Bedrooms">{% icon "bed" %}<span>{{ listing.bedrooms }}<span class="sr-only"> bedrooms</span></span></span><span title="Bathrooms">{% icon "bath" %}<span>{{ listing.bathrooms }}<span class="sr-only"> bathrooms</span></span></span></p>
+</div>
+</article>

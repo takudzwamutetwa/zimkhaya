@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container section narrow prose">
+<p class="eyebrow-wrap"><span class="eyebrow eyebrow-dark">For agents and owners</span></p>
+<h1 class="h1">Reach serious tenants. Keep control of your contact details.</h1>
+<p class="lead">Your number stays private until you have accepted a request and the seeker has paid the contact fee.</p>
+<ol class="next-steps">
+<li><strong>Create an account.</strong> Agents are approved by our team before their listings go live.</li>
+<li><strong>Publish your listings</strong> with photos, price and availability. Reconfirm each one every 7 days with one tap; unconfirmed places are hidden after 14 days.</li>
+<li><strong>Answer requests.</strong> Accept only places that are still available. Declining shares nothing.</li>
+<li><strong>Get the contact.</strong> After acceptance the seeker pays the fee, our team confirms it, and you both receive each other's number.</li>
+</ol>
+{% include "partials/_platform_promise.html" %}
+<div class="btn-row">
+<a class="btn btn-primary btn-lg" href="{% url 'accounts:signup' %}?as=agent">Join as an agent</a>
+<a class="btn btn-outline btn-lg" href="{% url 'accounts:signup' %}">Join as an owner</a>
+</div>
+</div>
+{% endblock %}

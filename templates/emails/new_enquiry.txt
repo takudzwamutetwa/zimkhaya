@@ -1,0 +1,10 @@
+{% autoescape off %}Someone asked to be introduced to a place.
+
+Request: {{ enquiry.reference }}
+Listing: {{ listing.reference }} {{ listing.title }} ({{ listing.suburb.name }}, US${{ listing.price_usd }} per month)
+Seeker: {{ enquiry.seeker_name }}, {{ enquiry.seeker_phone }}
+{% if enquiry.message %}Message: {{ enquiry.message }}
+{% endif %}
+Open it here:
+{{ enquiry_url }}
+{% endautoescape %}

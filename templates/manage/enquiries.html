@@ -1,0 +1,38 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Enquiries</h1>
+<form class="toolbar" method="get" action="{% url 'manage:enquiries' %}">
+<div class="field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Reference, name, phone or listing"></div>
+<div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<button class="btn btn-primary" type="submit">Filter</button>
+{% if q or status %}<a class="btn btn-secondary" href="{% url 'manage:enquiries' %}">Clear</a>{% endif %}
+</form>
+<p class="muted" aria-live="polite">{{ count }} request{{ count|pluralize }}{% if new_count %} &middot; <strong>{{ new_count }} new</strong>{% endif %}</p>
+{% if page.object_list %}
+<section class="card-box">
+<ul class="queue">
+{% for e in page %}
+<li class="qrow{% if e.status == 'new' %} enq-new{% endif %}">
+<div class="qthumb">{% with c=e.listing.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="">{% else %}<span class="noimg">{% icon "image" %}</span>{% endif %}{% endwith %}</div>
+<div class="qmain">
+<a class="qtitle" href="{% url 'manage:enquiry' e.pk %}">{{ e.reference }} &middot; {{ e.seeker_name }}</a>
+<p class="qmeta">{{ e.listing.title }} &middot; {{ e.seeker_phone|national }} &middot; <span title="{{ e.created_at|fmt_date }}">{{ e.created_at|ago }}</span></p>
+<p class="qflags"><span class="status-chip st-{{ e.status }}">{{ e.get_status_display }}</span>{% if e.listing.status != "published" %}<span class="chip chip-warn">Listing {{ e.listing.get_status_display|lower }}</span>{% endif %}</p>
+</div>
+<div class="qactions"><a class="btn btn-outline btn-sm" href="{% url 'manage:enquiry' e.pk %}">Open</a></div>
+</li>
+{% endfor %}
+</ul>
+</section>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty"><h3 class="h3">{% if q or status %}No requests match{% else %}No requests yet{% endif %}</h3><p>{% if q or status %}Try a different search or clear the filters.{% else %}Introduction requests appear here and in your email.{% endif %}</p>{% if q or status %}<a class="btn btn-primary" href="{% url 'manage:enquiries' %}">Clear filters</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

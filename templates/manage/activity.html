@@ -1,0 +1,21 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Activity</h1>
+<p class="muted">Every status change and edit, newest first.</p>
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "list" %}</span><h2>Latest activity</h2></div>
+{% if page.object_list %}
+<ul class="trail trail-wide">
+{% for row in page %}<li><strong>{{ row.action|label }}</strong>{% if row.ref %} &middot; <a href="{% url 'manage:detail' row.object_id %}">{{ row.ref }}</a>{% endif %}{% if row.from_value or row.to_value %} <span class="muted">{{ row.from_value }} &rarr; {{ row.to_value }}</span>{% endif %}<br><span class="muted">{{ row.created_at|fmt_date }} &middot; {{ row.actor_label }}</span>{% if row.note %}<br>{{ row.note }}{% endif %}</li>{% endfor %}
+</ul>
+{% else %}<div class="empty"><p>No activity yet.</p></div>{% endif %}
+</section>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?page={{ page.previous_page_number }}">Newer</a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?page={{ page.next_page_number }}">Older</a>{% endif %}
+</nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container narrow section">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li><li><a href="{{ request.get_full_path }}" aria-current="page">Manage my listing</a></li></ol></nav>
+<h1 class="h1">Manage my listing</h1>
+{% if listing.status == "pending" %}{% include "partials/_tracker.html" with at=2 l1="Submitted" l2="In review" l3="Live" l4="Rented" %}
+{% elif listing.status == "changes_requested" %}{% include "partials/_tracker.html" with at=2 warn=1 l1="Submitted" l2="Changes needed" l3="Live" l4="Rented" %}
+{% elif listing.status == "published" %}{% include "partials/_tracker.html" with at=3 l1="Submitted" l2="Reviewed" l3="Live" l4="Rented" %}
+{% elif listing.status == "paused" %}{% include "partials/_tracker.html" with at=3 warn=1 l1="Submitted" l2="Reviewed" l3="Paused" l4="Rented" %}
+{% elif listing.status == "rented" %}{% include "partials/_tracker.html" with at=5 l1="Submitted" l2="Reviewed" l3="Live" l4="Rented" %}{% endif %}
+
+<div class="status-panel status-{{ listing.status }}">
+<p class="status-label">{{ listing.get_status_display }}</p>
+{% if listing.status == "pending" %}<p>We are reviewing your listing. This usually takes up to one working day.</p>
+{% elif listing.status == "published" %}<p>Your listing is live. <a href="{{ public_url }}">View it on ZimKhaya</a>.</p>
+{% elif listing.status == "changes_requested" %}<p>We need a few changes before we can publish your listing. Please read our message and send your changes below.</p>
+{% elif listing.status == "paused" %}{% if can_reconfirm %}<p>Your listing is hidden because it has not been confirmed for a while. Tap "It is still available" to put it back.</p>{% else %}<p>Your listing is paused by ZimKhaya and is not shown. Message us if you have questions.</p>{% endif %}
+{% elif listing.status == "rented" %}<p>This listing is marked as rented and is no longer shown. Thank you for using ZimKhaya.</p>
+{% elif listing.status == "rejected" %}<p>We could not accept this listing.</p>
+{% else %}<p>This listing has been removed from view.</p>{% endif %}
+</div>
+
+{% if admin_message %}
+<div class="alert alert-warning">{% icon "chat" %}<span><strong>Message from ZimKhaya:</strong> {{ admin_message }}</span></div>
+{% endif %}
+
+<dl class="specs">
+<div><dt>Reference</dt><dd>{{ listing.reference }}</dd></div>
+<div><dt>Place</dt><dd>{{ listing.title }}</dd></div>
+<div><dt>Rent</dt><dd>{{ listing.price_usd|usd }} / month</dd></div>
+<div><dt>Last confirmed</dt><dd>{% if listing.last_confirmed_at %}{{ listing.last_confirmed_at|fmt_date }}{% else %}Not yet{% endif %}</dd></div>
+</dl>
+
+{% if can_reconfirm %}
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="reconfirm">
+<button class="btn btn-primary btn-block btn-lg" type="submit">It is still available</button></form>
+{% endif %}
+
+{% if listing.status == "published" %}
+<details class="confirm">
+<summary class="btn btn-outline btn-block">Mark as rented</summary>
+<form method="post">{% csrf_token %}<input type="hidden" name="action" value="rented">
+<p>Your listing will be hidden from the website. Is the place taken?</p>
+<button class="btn btn-danger" type="submit">Yes, mark as rented</button></form>
+</details>
+{% endif %}
+
+{% if listing.status != "archived" %}
+<p class="change-row">
+{% if change_url %}<a class="btn btn-secondary btn-block" href="{{ change_url }}" rel="noopener">{% icon "chat" %}<span>Request a change on WhatsApp</span></a>
+{% else %}Need to change something? Please message ZimKhaya.{% endif %}
+</p>
+{% endif %}
+
+{% if editing %}
+<h2 class="h2 edit-head">Update your listing</h2>
+{% url 'submissions:manage' token as form_action %}
+{% include "submissions/_wizard.html" with form_action=form_action %}
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}{% if editing %}<script src="{% static 'js/locations.js' %}" defer></script><script src="{% static 'js/stepper.js' %}" defer></script>{% endif %}{% endblock %}

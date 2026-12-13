@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container narrow section">
+<h1 class="h1">Thank you</h1>
+<p class="lead">We have your report{% if known %} (reference <strong class="ref">{{ ref }}</strong>){% endif %} and will look into it.</p>
+<p>If you were about to pay for this place, please wait until we have checked. Never pay before you have seen the property and met the person you are renting from.</p>
+<p class="btn-row"><a class="btn btn-primary" href="{% url 'listings:search' %}">Keep browsing</a><a class="btn btn-secondary" href="{% url 'listings:home' %}">Home</a></p>
+</div>
+{% endblock %}

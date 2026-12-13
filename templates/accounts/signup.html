@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container auth">
+<div class="auth-head">
+<h1 class="h1">Create an account</h1>
+<p>One account for your listings and the requests they receive.</p>
+</div>
+{% if error_items %}
+<div class="error-summary" role="alert" id="error-summary" tabindex="-1">
+<h2 class="h3">{% icon "warning" %}<span>Please check {{ error_items|length }} thing{{ error_items|length|pluralize }}</span></h2>
+<ul>{% for fid, label, message in error_items %}<li><a href="#{{ fid }}">{{ label }}: {{ message }}</a></li>{% endfor %}</ul>
+{% if email_taken %}<p><a href="{% url 'accounts:login' %}">Sign in instead</a> or <a href="{% url 'accounts:password_reset' %}">reset your password</a>.</p>{% endif %}
+</div>
+{% endif %}
+<form method="post" class="panel auth-card" novalidate data-auth-form>
+{% csrf_token %}
+{% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+<div class="hp" inert><label for="id_website_url">Leave this empty</label>{{ form.website_url }}</div>
+<fieldset class="auth-section">
+<legend>I am an</legend>
+<div class="role-cards">{% for radio in form.role %}<label class="role-card" for="{{ radio.id_for_label }}">{{ radio.tag }}<span><strong>{{ radio.choice_label }}</strong><small>{% if radio.data.value == "owner" %}I list my own place{% else %}I list places for owners. Our team approves agents first{% endif %}</small></span></label>{% endfor %}</div>
+</fieldset>
+{% include "submissions/_field.html" with field=form.display_name %}
+<div class="field{% if form.agency_name.errors %} has-error{% endif %}" data-agency>
+<label for="{{ form.agency_name.id_for_label }}">Agency or business name</label>
+{{ form.agency_name }}
+{% if form.agency_name.errors %}<p class="error" id="{{ form.agency_name.auto_id }}-error">{% icon "warning" %}<span>{{ form.agency_name.errors.0 }}</span></p>{% endif %}
+</div>
+{% include "submissions/_field.html" with field=form.email %}
+{% include "submissions/_field.html" with field=form.phone %}
+{% include "accounts/_password_field.html" with field=form.password label="Create a password" autocomplete="new-password" check=True %}
+{% include "submissions/_check_field.html" with field=form.terms %}
+<button class="btn btn-primary btn-block btn-lg" type="submit" data-submit data-label="Create account" data-busy="Creating account...">Create account</button>
+<p class="auth-note">{% icon "shield" %}<span>Your mobile number stays private. It is only shared after you accept a request.</span></p>
+</form>
+<p class="auth-alt">Already have an account? <a href="{% url 'accounts:login' %}">Sign in</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/auth.js' %}?v=20261208" defer></script>{% endblock %}

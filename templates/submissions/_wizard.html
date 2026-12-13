@@ -1,0 +1,92 @@
+{% load zimstay %}
+<form class="wizard" method="post" action="{{ form_action }}" enctype="multipart/form-data" novalidate data-wizard>
+{% csrf_token %}
+{% if editing %}<input type="hidden" name="action" value="resubmit">{% endif %}
+<div class="hp" inert><label for="id_website_url">Leave this empty</label>{{ form.website_url }}</div>
+
+{% if error_items %}
+<div class="error-summary" role="alert" id="error-summary" tabindex="-1">
+<h2 class="h3">{% icon "warning" %}<span>Please fix these before sending</span></h2>
+<ul>{% for fid, label, message in error_items %}<li>{% if fid %}<a href="#{{ fid }}">{% if label %}{{ label }}: {% endif %}{{ message }}</a>{% else %}{{ message }}{% endif %}</li>{% endfor %}</ul>
+</div>
+{% endif %}
+
+<p class="step-meta" data-meta aria-live="polite">Four short steps. Nothing is sent until the last one.</p>
+<ol class="stepper" data-stepper aria-label="Steps">
+<li><span class="dot">1</span><span class="lbl">Your details</span><span class="sr-only" data-state></span></li>
+<li><span class="dot">2</span><span class="lbl">The property</span><span class="sr-only" data-state></span></li>
+<li><span class="dot">3</span><span class="lbl">Photos</span><span class="sr-only" data-state></span></li>
+<li><span class="dot">4</span><span class="lbl">Review</span><span class="sr-only" data-state></span></li>
+</ol>
+<div class="progress" aria-hidden="true"><div class="progress-bar p1" data-progress></div></div>
+
+<section class="step" data-step id="step-1" aria-labelledby="step-1-h">
+<h2 class="h2" id="step-1-h">Your details</h2>
+<p class="muted">We use these to reach you about your listing. They are never shown on the website.</p>
+{% include "submissions/_field.html" with field=form.lister_name %}
+{% include "submissions/_field.html" with field=form.lister_phone %}
+{% include "submissions/_choice_field.html" with field=form.lister_role %}
+{% include "submissions/_field.html" with field=form.lister_email %}
+</section>
+
+<section class="step" data-step id="step-2" aria-labelledby="step-2-h">
+<h2 class="h2" id="step-2-h">The property</h2>
+{% include "submissions/_field.html" with field=form.property_type %}
+{% include "submissions/_choice_field.html" with field=form.rental_scope %}
+{% include "submissions/_location.html" %}
+{% include "submissions/_field.html" with field=form.address_private %}
+<div class="two-col">
+{% include "submissions/_field.html" with field=form.price_usd %}
+{% include "submissions/_field.html" with field=form.deposit_usd %}
+</div>
+<div class="two-col">
+{% include "submissions/_field.html" with field=form.bedrooms %}
+{% include "submissions/_field.html" with field=form.bathrooms %}
+</div>
+{% include "submissions/_check_field.html" with field=form.furnished %}
+{% include "submissions/_field.html" with field=form.available_from %}
+<fieldset class="fgroup">
+<legend>Amenities <span class="opt">(optional)</span></legend>
+{% for box in form.amenities %}<label class="check" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}
+</fieldset>
+{% include "submissions/_field.html" with field=form.tenant_preference %}
+{% include "submissions/_field.html" with field=form.house_rules %}
+{% include "submissions/_field.html" with field=form.description %}
+</section>
+
+<section class="step" data-step id="step-3" aria-labelledby="step-3-h">
+<h2 class="h2" id="step-3-h">Photos</h2>
+<p class="muted">Add 1 to {{ max_photos }} photos of the place. The first photo is the cover. JPG, PNG or WebP, up to 10 MB each.</p>
+{% if existing_images %}
+<h3 class="h3">Current photos</h3>
+<ul class="previews">
+{% for img in existing_images %}<li class="preview"><img src="{{ img.image_thumb.url }}" width="400" height="300" alt="Current photo {{ forloop.counter }}"><label class="check" for="rm-{{ img.pk }}"><input type="checkbox" id="rm-{{ img.pk }}" name="remove_photo" value="{{ img.pk }}"><span>Remove</span></label></li>{% endfor %}
+</ul>
+{% endif %}
+<div class="field{% if photo_errors %} has-error{% endif %}" id="photos-field">
+<label for="id_photos">{% if existing_images %}Add more photos{% else %}Choose photos{% endif %}</label>
+<input type="file" id="id_photos" name="photos" accept="image/jpeg,image/png,image/webp" multiple data-photos data-max="{{ max_photos }}" data-existing="{{ existing_images|length }}"{% if photo_errors %} aria-invalid="true" aria-describedby="id_photos-error"{% endif %}>
+<p class="hint">On iPhone, choose Most Compatible in camera settings, or share the photo as JPG.</p>
+{% for message in photo_errors %}<p class="error"{% if forloop.first %} id="id_photos-error"{% endif %}>{% icon "warning" %}<span>{{ message }}</span></p>{% endfor %}
+{% if error_items and not editing %}<p class="hint">If your photos were not saved, please choose them again.</p>{% endif %}
+</div>
+<p class="error" data-photo-message hidden></p>
+<ul class="previews" data-previews aria-label="Chosen photos"></ul>
+</section>
+
+<section class="step" data-step id="step-4" aria-labelledby="step-4-h">
+<h2 class="h2" id="step-4-h">Review</h2>
+<div class="review" data-review><p class="muted">Check your answers above, then send.</p></div>
+{% if not editing %}
+{% include "submissions/_check_field.html" with field=form.authority_confirmed %}
+{% include "submissions/_check_field.html" with field=form.terms_accepted %}
+<p class="hint">Read the <a href="{% url 'core:terms' %}" target="_blank" rel="noopener">Terms</a> and <a href="{% url 'core:privacy' %}" target="_blank" rel="noopener">Privacy</a> pages.</p>
+{% endif %}
+<button class="btn btn-primary btn-lg btn-block" type="submit" data-submit>{% if editing %}Send changes for review{% else %}Submit listing{% endif %}</button>
+</section>
+
+<div class="step-bar" data-bar>
+<button class="btn btn-secondary" type="button" data-back>Back</button>
+<button class="btn btn-primary" type="button" data-next>Next</button>
+</div>
+</form>

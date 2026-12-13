@@ -1,0 +1,11 @@
+{% autoescape off %}ZimKhaya daily summary
+
+Listings waiting for review: {{ pending }}
+New introduction requests: {{ new_enquiries }}
+Open reports: {{ open_reports }}
+Listings needing reconfirmation: {{ needs_reconfirm }}
+Listings paused automatically in the last 24 hours: {{ auto_paused_24h }}
+
+Open the dashboard:
+{{ dashboard_url }}
+{% endautoescape %}

@@ -1,0 +1,23 @@
+[Unit]
+Description=ZimKhaya (gunicorn)
+After=network.target
+
+[Service]
+User=zimkhaya
+Group=zimkhaya
+WorkingDirectory=/srv/zimkhaya/app
+Environment=DJANGO_SETTINGS_MODULE=config.settings.prod
+RuntimeDirectory=zimkhaya
+RuntimeDirectoryMode=0755
+ExecStart=/srv/zimkhaya/venv/bin/gunicorn config.wsgi:application \
+  --bind unix:/run/zimkhaya/gunicorn.sock --workers 3 --timeout 60 \
+  --access-logfile - --error-logfile -
+Restart=on-failure
+RestartSec=3
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/srv/zimkhaya/data /srv/zimkhaya/media /srv/zimkhaya/backups
+
+[Install]
+WantedBy=multi-user.target

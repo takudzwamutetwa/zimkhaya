@@ -1,0 +1,1 @@
+{% autoescape off %}Hi {{ enquiry.seeker_name }}, this is ZimKhaya about your request {{ enquiry.reference }} for {{ listing.title }} in {{ listing.suburb.name }}. The property is available. May I arrange a viewing for you?{% endautoescape %}

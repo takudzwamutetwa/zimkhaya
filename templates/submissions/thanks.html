@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container narrow section">
+<h1 class="h1">Thank you</h1>
+{% include "partials/_tracker.html" with at=2 l1="Submitted" l2="In review" l3="Live" l4="Rented" %}
+<p class="lead">Your listing reference is <strong class="ref">{{ ref }}</strong>.</p>
+
+{% if manage_url %}
+<div class="panel panel-key">
+<h2 class="h3">{% icon "shield" %}<span>Save your private link now</span></h2>
+<p><strong>This link is shown only once.</strong> You need it to mark your place as rented or to confirm it is still available. Anyone who has the link can manage your listing, so do not share it.</p>
+<label for="manage-link">Your private link</label>
+<input type="text" id="manage-link" readonly value="{{ manage_url }}">
+<p class="btn-row">
+<button type="button" class="btn btn-primary" command="--copy" commandfor="manage-link">Copy link</button>
+<a class="btn btn-outline" href="{{ save_link }}" rel="noopener">{% icon "chat" %}<span>Send it to my WhatsApp</span></a>
+</p>
+<p class="hint" data-copy-status role="status"></p>
+</div>
+{% else %}
+<div class="alert alert-warning">{% icon "info" %}<span>If you just sent a listing, your reference and private link were shown once on this page. If you did not save the link, message us and we will issue a new one.</span></div>
+{% if lost_link_url %}<p><a class="btn btn-primary" href="{{ lost_link_url }}">{% icon "chat" %}<span>Ask for a new link on WhatsApp</span></a></p>{% endif %}
+{% endif %}
+
+<h2 class="h2">What happens next</h2>
+<ol class="next-steps">
+<li>A person at ZimKhaya reviews your listing, usually within one working day.</li>
+<li>If we need a change, you will see our message on your private link page.</li>
+<li>Once it is approved, it goes live and people can ask us to introduce them.</li>
+</ol>
+<p><a class="btn btn-secondary" href="{% url 'listings:home' %}">Back to home</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/copy.js' %}?v=20261116" defer></script>{% endblock %}

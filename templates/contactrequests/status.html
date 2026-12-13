@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container narrow section">
+<h1 class="h1">Your request</h1>
+<p class="muted centered">{{ req.reference }} · <a href="{{ req.listing.get_absolute_url }}">{{ req.listing.title }}</a></p>
+<ol class="req-steps" aria-label="Progress">
+<li class="req-step is-done">Request sent</li>
+<li class="step{% if req.status == 'accepted' or req.status == 'unlocked' %} is-done{% elif req.status == 'pending' %} is-now{% endif %}">Owner accepts</li>
+<li class="step{% if req.status == 'unlocked' %} is-done{% elif req.status == 'accepted' %} is-now{% endif %}">Contact fee confirmed</li>
+<li class="step{% if req.status == 'unlocked' %} is-done{% endif %}">Contact unlocked</li>
+</ol>
+
+{% if req.status == "pending" %}
+<div class="panel"><h2 class="h3">Waiting for the owner</h2><p>They have until {{ req.expires_at|date:"j F Y" }}. Nothing to pay yet.</p></div>
+{% elif req.status == "accepted" %}
+<div class="panel panel-key">
+<h2 class="h3">The owner accepted</h2>
+<p>They confirmed the place is still available. To unlock contact details, pay the contact fee of <strong>{{ fee.amount_usd|usd }}</strong> by EcoCash{% if site.ecocash_number %} to <strong>{{ site.ecocash_number }}</strong>{% endif %}, using <strong>{{ req.reference }}</strong> as the reason if EcoCash asks. Then enter the transaction reference from the confirmation SMS.</p>
+{% if fee.payer_reference %}
+<p class="alert"><span>We received reference <strong>{{ fee.payer_reference }}</strong>. Our team is checking it. This page updates when it is confirmed.</span></p>
+{% else %}
+{% if fee.status == "rejected" %}<p class="alert alert-warning"><span>We could not find that reference. Please check it and send it again.</span></p>{% endif %}
+{% if form.errors %}<p class="error" role="alert">{% icon "warning" %}<span>{% if form.non_field_errors %}{{ form.non_field_errors.0 }}{% else %}{{ form.reference.errors.0 }}{% endif %}</span></p>{% endif %}
+<form method="post" novalidate>
+{% csrf_token %}<input type="hidden" name="action" value="reference">
+{% include "submissions/_field.html" with field=form.reference bare=True %}
+<button class="btn btn-primary" type="submit">Send reference</button>
+</form>
+{% endif %}
+</div>
+{% elif req.status == "unlocked" %}
+<div class="panel panel-key">
+<h2 class="h3">Contact unlocked</h2>
+<p>Owner: <strong>{{ unlock.owner_name }}</strong><br>Phone: <strong>{{ unlock.owner_phone|national }}</strong></p>
+<div class="btn-row"><a class="btn btn-primary" href="tel:{{ unlock.owner_phone }}">{% icon "phone" %}<span>Call</span></a><a class="btn btn-outline" href="{{ wa_url }}" rel="noopener" target="_blank">{% icon "chat" %}<span>WhatsApp</span></a></div>
+<p class="hint">They also have your number. Arrange the viewing between yourselves. Never pay rent or a deposit before you have seen the place.</p>
+</div>
+{% elif req.status == "declined" %}
+<div class="panel"><h2 class="h3">The owner declined</h2><p>No details were shared and you owe nothing.</p><a class="btn btn-primary" href="{% url 'listings:search' %}">Keep browsing</a></div>
+{% elif req.status == "expired" %}
+<div class="panel"><h2 class="h3">This request expired</h2><p>It was not completed in time. You owe nothing. You can send a new request.</p><a class="btn btn-primary" href="{{ req.listing.get_absolute_url }}">Back to the listing</a></div>
+{% else %}
+<div class="panel"><h2 class="h3">Cancelled</h2><p>You withdrew this request.</p></div>
+{% endif %}
+
+{% if req.status == "pending" or req.status == "accepted" %}
+<form method="post" class="btn-row">{% csrf_token %}<input type="hidden" name="action" value="cancel"><button class="btn btn-outline" type="submit">Cancel this request</button></form>
+{% endif %}
+{% include "partials/_platform_promise.html" %}
+</div>
+{% endblock %}

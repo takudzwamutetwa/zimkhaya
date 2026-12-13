@@ -1,0 +1,30 @@
+{% load zimstay %}
+{% with st=landing.stats %}
+<section class="landing-info" aria-labelledby="about-place">
+<h2 class="h2" id="about-place">{% if landing.kind == "all" %}Renting in Zimbabwe{% elif landing.kind == "type" %}{{ landing.name }} to rent in {{ landing.city.name }}{% elif landing.kind == "suburb" %}Renting in {{ landing.name }}, {{ landing.city.name }}{% else %}Renting in {{ landing.city.name }}{% endif %}</h2>
+{% if st.n %}
+<p>Right now there {% if st.n == 1 %}is <strong>1 place</strong>{% else %}are <strong>{{ st.n }} places</strong>{% endif %} to rent{% if landing.kind == "all" %} across Zimbabwe{% else %} in {% if landing.kind == "suburb" %}{{ landing.name }}, {% endif %}{{ landing.city.name }}{% endif %}{% if st.low == st.high %}, at {{ st.low|usd }} a month{% else %}, with monthly rents from {{ st.low|usd }} to {{ st.high|usd }}{% if st.n > 1 %} (average {{ st.avg|usd }}){% endif %}{% endif %}. Rents are asked in US dollars and set by each owner or agent.</p>
+{% if st.by_beds %}
+<h3 class="h3">Average rent by size</h3>
+<ul class="rent-table">{% for row in st.by_beds %}<li><span>{{ row.label }}</span><strong>{{ row.avg|usd }}</strong><span class="muted">{{ row.n }} places</span></li>{% endfor %}</ul>
+{% endif %}
+{% else %}
+<p>Nothing is listed here yet. New places are added every week. If you know a place to rent, you can <a href="{% url 'submissions:submit' %}">list it for free</a>.</p>
+{% endif %}
+<p>Every listing is read and its photos checked by a person before it goes live, and we ask owners to confirm availability regularly. Read our <a href="{% url 'core:safety' %}">safety tips</a> before you pay anyone.</p>
+
+{% if landing.type_links %}
+<h3 class="h3">Browse {{ landing.city.name }} by type</h3>
+<ul class="city-chips">{% for slug, label in landing.type_links %}<li><a class="city-chip" href="{% url 'listings:place' landing.city.slug slug %}"><span>{{ label }}</span></a></li>{% endfor %}</ul>
+{% endif %}
+{% if landing.suburb_links %}
+<h3 class="h3">{% if landing.suburb %}Other areas in {{ landing.city.name }}{% else %}Browse {{ landing.city.name }} by suburb{% endif %}</h3>
+<ul class="city-chips">{% for s in landing.suburb_links %}<li><a class="city-chip" href="{% url 'listings:place' landing.city.slug s.slug %}"><span>{{ s.name }}</span><span class="city-n">{{ s.n }}</span></a></li>{% endfor %}</ul>
+{% endif %}
+{% if landing.kind == "suburb" or landing.kind == "type" %}<p><a href="{% url 'listings:city' landing.city.slug %}">All rentals in {{ landing.city.name }}</a></p>{% endif %}
+{% if landing.city_links %}
+<h3 class="h3">Browse by city</h3>
+<ul class="city-chips">{% for c in landing.city_links %}<li><a class="city-chip" href="{% url 'listings:city' c.slug %}"><span>{{ c.name }}</span><span class="city-n">{{ c.n }}</span></a></li>{% endfor %}</ul>
+{% endif %}
+</section>
+{% endwith %}

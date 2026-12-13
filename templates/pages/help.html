@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container section narrow prose help">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li><li><a href="{{ request.get_full_path }}" aria-current="page">Help centre</a></li></ol></nav>
+<span class="eyebrow eyebrow-dark">Help centre</span>
+<h1 class="h1">How can we help?</h1>
+<p class="lead">Quick answers for people looking for a place and for owners and agents. Can't find what you need? Message us at the bottom of this page.</p>
+
+<nav class="help-nav" aria-label="Help topics">
+<a href="#seekers">{% icon "search" %}<span>Finding a place</span></a>
+<a href="#listers">{% icon "home" %}<span>Listing a place</span></a>
+<a href="#safety">{% icon "shield" %}<span>Safety and problems</span></a>
+<a href="#contact">{% icon "chat" %}<span>Contact us</span></a>
+</nav>
+
+<section class="help-block" aria-labelledby="how">
+<h2 class="h2" id="how">How ZimKhaya works</h2>
+<ol class="next-steps">
+<li><strong>Owners and agents</strong> create an account and publish a listing with photos. A person reviews it before it appears.</li>
+<li><strong>Seekers browse</strong> and send a short request. Only a name, a mobile number and a short message are needed.</li>
+<li><strong>The owner accepts or declines.</strong> Accepting confirms the place is still available and agrees to share contact details.</li>
+<li><strong>The seeker pays the contact fee</strong> by EcoCash. Our team confirms the payment by hand.</li>
+<li><strong>Contact is unlocked.</strong> Both people get each other's number and arrange the viewing themselves.</li>
+</ol>
+{% include "partials/_platform_promise.html" %}
+</section>
+
+<section class="help-block" id="seekers" aria-labelledby="seekers-h">
+<h2 class="h2" id="seekers-h">Finding a place</h2>
+<details class="faq"><summary>Does it cost anything?</summary><p>Browsing and listing are free. For places managed by an owner or agent account, the seeker pays a small contact fee only after the owner accepts the request. ZimKhaya never handles rent or deposits.</p></details>
+<details class="faq"><summary>How do I search?</summary><p>Use the search on the home page, or open Browse. Choose a city, then a suburb, plus property type and budget. On the results page, use Filters to narrow by bedrooms, whole place or room, furnished, amenities and more. Use Sort to put the newest or cheapest first.</p></details>
+<details class="faq"><summary>Why can I not see the owner's phone number?</summary><p>To protect owners and seekers, all contact goes through ZimKhaya. We introduce you once the place is confirmed available.</p></details>
+<details class="faq"><summary>What happens when I tap Request Introduction?</summary><p>You give us your name and how to reach you. We check with the lister that the place is still available, then contact you by phone or WhatsApp to arrange the introduction. You get a reference number to quote if you message us.</p></details>
+<details class="faq"><summary>How long does an introduction take?</summary><p>We reply as soon as we can. It can take longer if the lister is hard to reach. Messaging us on WhatsApp with your reference can help.</p></details>
+<details class="faq"><summary>What does "Availability confirmed" mean?</summary><p>It is the date the owner or agent last told us the place was still available. It is a date, not a guarantee. We still check before every introduction.</p></details>
+<details class="faq"><summary>What does "Sample listing" mean?</summary><p>Some places shown during setup are examples and are not real homes. They are clearly marked as sample listings.</p></details>
+<details class="faq"><summary>How do I save places to look at later?</summary><p>Tap the heart on a place. Saved places are kept on your device only, in this browser. Clearing your browser data removes them. Find them under Saved.</p></details>
+<details class="faq"><summary>Which currency are prices in?</summary><p>All prices are in US dollars (US$) per month, as given by the lister.</p></details>
+<details class="faq"><summary>The place I wanted is gone. What now?</summary><p>It was probably rented. Listers mark a place as rented when it is taken, and then it disappears from the site. Browse for similar places in the same suburb or city.</p></details>
+</section>
+
+<section class="help-block" id="listers" aria-labelledby="listers-h">
+<h2 class="h2" id="listers-h">Listing a place</h2>
+<details class="faq"><summary>Do I need an account?</summary><p>No. Use List accommodation, fill in four short steps, and send. It takes about two minutes.</p></details>
+<details class="faq"><summary>My suburb or town is not in the list. What do I do?</summary><p>Choose "My suburb or area is not in the list" (or the town option) and type the name. Your listing is accepted as normal. We add the new place to the site when we review it, which can take a little longer. If it is a village or growth point, enter it as a suburb under the nearest town.</p></details>
+<details class="faq"><summary>What do I need before I start?</summary><p>Your name and phone number, the city and suburb, the rent, the number of bedrooms and bathrooms, and at least one clear photo of the place. Up to eight photos are allowed, JPG, PNG or WebP, up to 10 MB each.</p></details>
+<details class="faq"><summary>Who can see my phone number?</summary><p>Nobody on the website. Your details are used only so ZimKhaya can reach you. We share them with a seeker only after you agree to an introduction.</p></details>
+<details class="faq"><summary>What happens after I send my listing?</summary><p>A person reviews it, usually within one working day. You will see the status on your private link: Submitted, In review, then Live. If we need changes, we message you and you can update the listing from the same link.</p></details>
+<details class="faq"><summary>What is my private link?</summary><p>After you submit, we show a private link once. It lets you check the status, mark the place as rented, confirm it is still available and send changes. Anyone with the link can manage your listing, so keep it safe and do not share it. If you lose it, message us and we will issue a new one.</p></details>
+<details class="faq"><summary>How do I mark my place as rented?</summary><p>Open your private link and choose Mark as rented. The listing is hidden straight away.</p></details>
+<details class="faq"><summary>Why was my listing paused?</summary><p>Places that have not been confirmed for a while are paused so seekers do not waste time. Open your private link and tap "It is still available" to put it back.</p></details>
+<details class="faq"><summary>Why was my listing rejected or sent back for changes?</summary><p>Common reasons are unclear or missing photos, a price that does not match the place, a duplicate of another listing, or details that look wrong. Our message explains what to fix.</p></details>
+<details class="faq"><summary>Can I list more than one place?</summary><p>Yes. Submit each place separately. Each one gets its own private link.</p></details>
+</section>
+
+<section class="help-block" id="safety" aria-labelledby="safety-h">
+<h2 class="h2" id="safety-h">Safety and problems</h2>
+<details class="faq"><summary>How do I stay safe when renting?</summary><p>Never pay a deposit or rent before you have seen the property and met the person you are renting from. Read the full <a href="{% url 'core:safety' %}">safety tips</a>.</p></details>
+<details class="faq"><summary>How do I report a listing?</summary><p>Open the listing and use Report this listing near the bottom. Tell us what is wrong. You do not need to give your number. We look into every report.</p></details>
+<details class="faq"><summary>Someone asked me to pay ZimKhaya or send money first. Is that us?</summary><p>No. ZimKhaya never asks you to pay rent, deposits or fees through the site, and never asks for a PIN or password. Stop, do not pay, and tell us.</p></details>
+<details class="faq"><summary>A listing's details do not match the place.</summary><p>Report it from the listing page. If you are the lister and something needs correcting, use your private link to send changes.</p></details>
+<details class="faq"><summary>How do I ask for my details to be removed?</summary><p>Message us with your reference number. See the <a href="{% url 'core:privacy' %}">Privacy</a> page for what we keep and why.</p></details>
+</section>
+
+<section class="help-contact glass" id="contact" aria-labelledby="contact-h">
+<h2 class="h2" id="contact-h">Still need help?</h2>
+<p>Send us a message and quote your reference number if you have one (it looks like ZS-1042 or EQ-2001).</p>
+<p class="btn-row">
+{% if admin_wa_url %}<a class="btn btn-primary" href="{{ admin_wa_url }}" rel="noopener">{% icon "chat" %}<span>WhatsApp us</span></a>{% endif %}
+{% if site.admin_email %}<a class="btn btn-secondary" href="mailto:{{ site.admin_email }}">{{ site.admin_email }}</a>{% endif %}
+<a class="btn btn-outline" href="{% url 'listings:home' %}">{% icon "home" %}<span>Back to home</span></a>
+</p>
+</section>
+</div>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "manage/base.html" %}
+{% load static zimstay %}
+{% block content %}
+<h1 class="h1">Edit {{ listing.reference }}</h1>
+<p class="muted">Changes are saved straight away and recorded in the history. Photos are managed on the listing page.</p>
+{% if form.errors %}<div class="error-summary" role="alert"><h2 class="h3">{% icon "warning" %}<span>Please fix these first</span></h2><ul>{% for name, errors in form.errors.items %}<li>{{ errors.0 }}</li>{% endfor %}</ul></div>{% endif %}
+<form method="post" class="panel edit-form" novalidate>
+{% csrf_token %}
+<h2 class="h3">Lister (private)</h2>
+{% include "submissions/_field.html" with field=form.lister_name %}
+{% include "submissions/_field.html" with field=form.lister_phone %}
+{% include "submissions/_choice_field.html" with field=form.lister_role %}
+{% include "submissions/_field.html" with field=form.lister_email %}
+<h2 class="h3">Property</h2>
+{% include "submissions/_field.html" with field=form.property_type %}
+{% include "submissions/_choice_field.html" with field=form.rental_scope %}
+{% include "submissions/_location.html" %}
+{% include "submissions/_field.html" with field=form.address_private %}
+<div class="two-col">{% include "submissions/_field.html" with field=form.price_usd %}{% include "submissions/_field.html" with field=form.deposit_usd %}</div>
+<div class="two-col">{% include "submissions/_field.html" with field=form.bedrooms %}{% include "submissions/_field.html" with field=form.bathrooms %}</div>
+{% include "submissions/_check_field.html" with field=form.furnished %}
+{% include "submissions/_field.html" with field=form.available_from %}
+<fieldset class="fgroup"><legend>Amenities</legend>{% for box in form.amenities %}<label class="check" for="{{ box.id_for_label }}">{{ box.tag }}<span>{{ box.choice_label }}</span></label>{% endfor %}</fieldset>
+{% include "submissions/_field.html" with field=form.tenant_preference %}
+{% include "submissions/_field.html" with field=form.house_rules %}
+{% include "submissions/_field.html" with field=form.description %}
+<p class="btn-row"><button class="btn btn-primary btn-lg" type="submit">Save changes</button><a class="btn btn-secondary btn-lg" href="{% url 'manage:detail' listing.pk %}">Cancel</a></p>
+</form>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/locations.js' %}" defer></script>{% endblock %}

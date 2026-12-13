@@ -1,0 +1,13 @@
+{% load zimstay %}
+<li class="qrow">
+<div class="qthumb">{% with c=listing.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="">{% else %}<span class="noimg">{% icon "image" %}</span>{% endif %}{% endwith %}</div>
+<div class="qmain">
+<a class="qtitle" href="{% url 'manage:review' listing.pk %}">{{ listing.title }}</a>
+<p class="qmeta">{{ listing.reference }} &middot; {{ listing.suburb.name }} &middot; {{ listing.price_usd|usd }} &middot; <span title="{{ listing.submitted_at|fmt_date }}">waiting {{ listing.submitted_at|timesince }}</span></p>
+<p class="qflags">{% if listing.is_demo %}<span class="chip chip-gold">Sample</span>{% endif %}{% if not listing.cover %}<span class="chip chip-warn">No photo</span>{% endif %}{% if listing.possible_duplicate_of_id %}<span class="chip chip-warn">Possible duplicate</span>{% endif %}</p>
+</div>
+<div class="qactions">
+{% if listing.can_inline %}<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve"><input type="hidden" name="inline" value="1"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-secondary btn-sm" type="submit">Approve</button></form>{% endif %}
+<a class="btn btn-outline btn-sm" href="{% url 'manage:review' listing.pk %}">Review</a>
+</div>
+</li>

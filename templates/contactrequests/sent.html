@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container narrow section">
+<h1 class="h1">Request sent</h1>
+{% if known %}
+<p class="centered">{{ req.listing.title }} · reference <strong>{{ req.reference }}</strong></p>
+<p class="centered">The owner has until {{ req.expires_at|date:"j F Y" }} to answer. We do not email you, so <strong>save this private link</strong>. It is the only way back to your request and, later, to the owner's number.</p>
+<div class="panel">
+<p class="manage-link" id="manage-link">{{ link }}</p>
+<button type="button" class="btn btn-secondary" command="--copy" commandfor="manage-link"><span>Copy link</span></button>
+<p class="hint" data-copy-status role="status" aria-live="polite"></p>
+</div>
+<div class="btn-row"><a class="btn btn-primary btn-lg" href="{% url 'contactrequests:status' token %}">Open my request</a></div>
+{% else %}
+<p class="centered">Your request was received. If you do not hear back, search for the place again and send a new request.</p>
+<div class="btn-row"><a class="btn btn-primary" href="{% url 'listings:search' %}">Keep browsing</a></div>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/copy.js' %}" defer></script>{% endblock %}

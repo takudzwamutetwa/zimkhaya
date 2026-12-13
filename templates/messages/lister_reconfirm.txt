@@ -1,0 +1,1 @@
+{% autoescape off %}Hi {{ name }}, this is ZimKhaya. Is your listing {{ ref }} ({{ listing.title }}) still available? Please open your private manage link and tap "It is still available", or tell us it has been rented.{% endautoescape %}

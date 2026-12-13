@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container section narrow centered">
+<p class="eyebrow eyebrow-dark">Error 404</p>
+<h1 class="h1">Page not found</h1>
+<p>That page does not exist, or the listing is no longer available.</p>
+<p class="btn-row"><a class="btn btn-primary" href="{% url 'listings:home' %}">{% icon "home" %}<span>Back to home</span></a><a class="btn btn-secondary" href="{% url 'listings:search' %}">Browse places</a></p>
+</div>
+{% endblock %}

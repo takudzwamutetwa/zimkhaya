@@ -1,0 +1,7 @@
+{% load zimstay %}
+<ol class="track" aria-label="Progress">
+<li class="track-step{% if at > 1 %} is-done{% elif at == 1 %} is-current{% endif %}"><span class="track-dot">{% if at > 1 %}{% icon "check" %}{% else %}1{% endif %}</span><span class="track-lbl">{{ l1 }}</span><span class="sr-only">{% if at > 1 %}, done{% elif at == 1 %}, in progress{% else %}, not yet{% endif %}</span></li>
+<li class="track-step{% if at > 2 %} is-done{% elif at == 2 %} is-current{% if warn %} is-warn{% endif %}{% endif %}"><span class="track-dot">{% if at > 2 %}{% icon "check" %}{% else %}2{% endif %}</span><span class="track-lbl">{{ l2 }}</span><span class="sr-only">{% if at > 2 %}, done{% elif at == 2 %}, in progress{% else %}, not yet{% endif %}</span></li>
+<li class="track-step{% if at > 3 %} is-done{% elif at == 3 %} is-current{% if warn %} is-warn{% endif %}{% endif %}"><span class="track-dot">{% if at > 3 %}{% icon "check" %}{% else %}3{% endif %}</span><span class="track-lbl">{{ l3 }}</span><span class="sr-only">{% if at > 3 %}, done{% elif at == 3 %}, in progress{% else %}, not yet{% endif %}</span></li>
+<li class="track-step{% if at > 4 %} is-done{% elif at == 4 %} is-current{% endif %}"><span class="track-dot">{% if at > 4 %}{% icon "check" %}{% else %}4{% endif %}</span><span class="track-lbl">{{ l4 }}</span><span class="sr-only">{% if at > 4 %}, done{% elif at == 4 %}, in progress{% else %}, not yet{% endif %}</span></li>
+</ol>

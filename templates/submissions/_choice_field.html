@@ -1,0 +1,9 @@
+{% load zimstay %}
+<fieldset class="fgroup{% if field.errors %} has-error{% endif %}" id="{{ field.auto_id }}">
+<legend>{{ field.label }}</legend>
+<div class="pills">
+{% for radio in field %}<label class="pill" for="{{ radio.id_for_label }}">{{ radio.tag }}<span>{{ radio.choice_label }}</span></label>{% endfor %}
+</div>
+{% if field.help_text %}<p class="hint" id="{{ field.auto_id }}-hint">{{ field.help_text }}</p>{% endif %}
+{% if field.errors %}<p class="error" id="{{ field.auto_id }}-error">{% icon "warning" %}<span>{{ field.errors.0 }}</span></p>{% endif %}
+</fieldset>

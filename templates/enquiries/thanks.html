@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container narrow section">
+<h1 class="h1">Request sent</h1>
+{% include "partials/_tracker.html" with at=2 l1="Request sent" l2="We check availability" l3="Introduction" l4="Viewing" %}
+{% if known %}
+<p class="lead">Your reference is <strong class="ref">{{ ref }}</strong>.</p>
+<p>You asked about <strong>{{ listing.title }}</strong> in {{ listing.suburb.name }}.</p>
+{% else %}
+<div class="alert alert-warning">{% icon "info" %}<span>If you just sent a request, we have it. Your reference was shown on the page you saw after sending.</span></div>
+{% endif %}
+
+<h2 class="h2">What happens next</h2>
+<ol class="next-steps">
+<li>We check with the lister that the place is still available.</li>
+<li>We contact you by phone or WhatsApp to arrange the introduction.</li>
+<li>Never pay a deposit or rent before you have seen the property and met the person you are renting from.</li>
+</ol>
+
+{% if wa_url %}
+<p>Want to speed things up? You can send us a quick WhatsApp message.</p>
+<p><a class="btn btn-primary" href="{{ wa_url }}" rel="noopener">{% icon "chat" %}<span>Message us on WhatsApp</span></a></p>
+{% endif %}
+<p class="btn-row"><a class="btn btn-secondary" href="{% url 'listings:search' %}">Keep browsing</a><a class="btn btn-outline" href="{% url 'listings:home' %}">Home</a></p>
+</div>
+{% endblock %}

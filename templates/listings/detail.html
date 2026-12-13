@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block og %}
+<meta property="og:site_name" content="{{ site.site_name }}">
+<meta property="og:locale" content="en_ZW">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ listing.title }} - {{ listing.price_usd|usd }} / month">
+<meta property="og:description" content="{{ meta_description }}">
+<meta property="og:url" content="{{ canonical }}">
+<meta property="og:image" content="{% if og_image %}{{ og_image }}{% else %}{{ default_og_image }}{% endif %}">
+<meta property="og:image:alt" content="{{ listing.title }} in {{ listing.location_label }}">
+<meta name="twitter:card" content="summary_large_image">
+{% endblock %}
+{% block content %}
+<div class="container detail">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol>
+<li><a href="{% url 'listings:home' %}">Home</a></li>
+<li><a href="{% url 'listings:city' listing.city.slug %}">{{ listing.city.name }}</a></li>
+<li><a href="{% url 'listings:place' listing.city.slug listing.suburb.slug %}">{{ listing.suburb.name }}</a></li>
+<li><a href="{{ request.get_full_path }}" aria-current="page">{{ listing.title }}</a></li>
+</ol></nav>
+
+<nav class="section-nav" aria-label="On this page"><ul>
+{% if images %}<li><a href="#photos">Photos</a></li>{% endif %}
+<li><a href="#details">Details</a></li>
+{% if amenity_sections %}<li><a href="#amenities">Amenities</a></li>{% endif %}
+<li><a href="#area">Area</a></li>
+{% if similar %}<li><a href="#similar">Similar places</a></li>{% endif %}
+</ul></nav>
+
+<div class="detail-grid">
+<div class="detail-main">
+<div class="gallery" id="photos" data-gallery role="region" aria-roledescription="carousel" aria-label="Photos of {{ listing.title }}">
+{% if listing.is_demo %}<div class="sample-strip">Sample listing</div>{% endif %}
+{% if images %}
+<ul class="gallery-track" tabindex="0" aria-label="Photo slides">
+{% for img in images %}<li class="gallery-slide"><a href="{{ img.image_large.url }}" data-full><img src="{% if forloop.first %}{{ img.image_large.url }}{% else %}{{ img.image_medium.url }}{% endif %}" srcset="{{ img.image_medium.url }} 800w, {{ img.image_large.url }} 1600w" sizes="(min-width: 64em) 44rem, 100vw" width="800" height="600" alt="{{ listing.title }}, photo {{ forloop.counter }} of {{ images|length }}" loading="{% if forloop.first %}eager{% else %}lazy{% endif %}"{% if forloop.first %} fetchpriority="high"{% endif %} decoding="async"></a></li>{% endfor %}
+</ul>
+{% if images|length > 1 %}<span class="gallery-count" data-count aria-hidden="true">1 / {{ images|length }}</span><p class="sr-only" role="status" data-gallery-status></p>{% endif %}
+{% else %}
+<div class="card-noimg gallery-empty">{% icon "image" %}<span>No photos</span></div>
+{% endif %}
+</div>
+{% if images|length > 1 %}
+<ol class="thumbs" data-thumbs>
+{% for img in images %}<li><button type="button" class="thumb" data-goto="{{ forloop.counter0 }}" aria-label="Show photo {{ forloop.counter }}"><img src="{{ img.image_thumb.url }}" width="400" height="300" alt="" loading="lazy"></button></li>{% endfor %}
+</ol>
+{% endif %}
+
+<h1 class="h1">{{ listing.title }}</h1>
+<p class="detail-price">{{ listing.price_usd|price_toggle }} <span>/ month</span></p>
+<p class="card-loc">{% icon "pin" %}<span>{{ listing.location_label }}</span></p>
+<div class="trust-strip">
+<p class="trust-line">{% icon "shield" %}<span><strong>Checked by {{ site.site_name }}</strong>{% if checked_on %} on {{ checked_on|fmt_date }}{% endif %}{% if listing.last_confirmed_at %} &middot; availability confirmed {{ listing.last_confirmed_at|ago }}{% endif %}</span></p>
+<button type="button" class="link-btn" popovertarget="how-we-check">How we check</button>
+<div class="how-check" id="how-we-check" popover aria-label="How we check listings">
+<p class="h3">How we check</p>
+<ul>
+<li>A person at {{ site.site_name }} reads every listing and looks at its photos before it goes live.</li>
+<li>We confirm with the lister that the place is still available, and pause listings that go quiet.</li>
+<li>We do not visit properties or verify owners, so please read the <a href="{% url 'core:safety' %}">safety tips</a> and never pay before you have seen the place.</li>
+</ul>
+<button type="button" class="btn btn-secondary btn-sm" popovertarget="how-we-check" popovertargetaction="hide">Got it</button>
+</div>
+</div>
+
+<ul class="facts">
+<li>{% icon "bed" %}<span>{{ listing.bedrooms }} {% if listing.bedrooms == 1 %}bedroom{% elif listing.bedrooms == 0 %}bedsitter{% else %}bedrooms{% endif %}</span></li>
+<li>{% icon "bath" %}<span>{{ listing.bathrooms }} {% if listing.bathrooms == 1 %}bathroom{% else %}bathrooms{% endif %}</span></li>
+{% if has_parking %}<li>{% icon "car" %}<span>Parking</span></li>{% endif %}
+{% if has_wifi %}<li>{% icon "wifi" %}<span>Wi-Fi</span></li>{% endif %}
+</ul>
+
+<h2 class="h2" id="details">About this place</h2>
+<div class="prose">{{ listing.description|linebreaks }}</div>
+
+<dl class="specs">
+<div><dt>Property type</dt><dd>{{ listing.get_property_type_display }}</dd></div>
+<div><dt>Rental type</dt><dd>{{ listing.get_rental_scope_display }}</dd></div>
+<div><dt>Furnished</dt><dd>{% if listing.furnished %}Yes{% else %}No{% endif %}</dd></div>
+<div><dt>Available from</dt><dd>{% if listing.available_from %}{{ listing.available_from|fmt_date }}{% else %}Now{% endif %}</dd></div>
+{% if listing.deposit_usd %}<div><dt>Deposit</dt><dd>{{ listing.deposit_usd|usd }}</dd></div>{% endif %}
+<div><dt>Suited to</dt><dd>{{ listing.get_tenant_preference_display }}</dd></div>
+</dl>
+
+{% if listing.house_rules %}<details class="rules"><summary>House rules</summary><div class="prose">{{ listing.house_rules|linebreaks }}</div></details>{% endif %}
+
+{% if amenity_sections %}
+<h2 class="h3" id="amenities">Amenities</h2>
+<div class="amenity-groups">
+{% for heading, rows in amenity_sections %}<section class="amenity-group"><h3>{{ heading }}</h3><ul>{% for a in rows %}<li>{% icon "check" %}<span>{{ a.label }}</span></li>{% endfor %}</ul></section>{% endfor %}
+</div>
+{% endif %}
+
+<h2 class="h3" id="area">The area</h2>
+<div class="area-card">
+<p>{% icon "pin" %}<span><strong>{{ listing.suburb.name }}</strong>, {{ listing.city.name }}. The exact address is shared when we make your introduction.</span></p>
+<a class="btn btn-secondary btn-sm" href="{{ maps_url }}" target="_blank" rel="noopener">{% icon "external" %}<span>See the area on a map</span></a>
+</div>
+
+<div class="safety only-mobile">{% include "partials/_safety_note.html" %}</div>
+<p class="report-link"><a href="{{ report_url }}">Report this listing</a></p>
+</div>
+
+<aside class="interest-panel" aria-label="Interested in this place">
+<p class="detail-price">{{ listing.price_usd|price_toggle }} <span>/ month</span></p>
+<a class="btn btn-primary btn-block btn-lg" href="{{ enquire_url }}">{% if direct_requests %}Send a request{% else %}Request Introduction{% endif %}</a>
+{% if whatsapp_url %}<a class="btn btn-outline btn-block" href="{{ whatsapp_url }}" rel="noopener" target="_blank">{% icon "chat" %}<span>Ask us on WhatsApp</span></a>{% endif %}
+<a class="btn btn-outline btn-block" href="{{ share_url }}" rel="noopener">{% icon "share" %}<span>Share on WhatsApp</span></a>
+<ul class="trust" aria-label="What to know">
+<li>{% icon "shield" %}<div><strong>Reviewed before publishing</strong><span class="muted">A person checked this listing before it went live.</span></div></li>
+{% if listing.last_confirmed_at %}<li>{% icon "clock" %}<div><strong>{% if direct_requests %}Owner confirmed available{% else %}Availability confirmed{% endif %} {{ listing.last_confirmed_at|ago }}</strong><span class="muted">{{ listing.last_confirmed_at|fmt_date }}</span></div></li>{% endif %}
+{% if direct_requests %}<li>{% icon "chat" %}<div><strong>{{ lister_label }}</strong><span class="muted">The owner answers your request. If they accept, you pay a small contact fee and both sides get each other's number.</span></div></li>
+{% else %}<li>{% icon "chat" %}<div><strong>We make the introduction</strong><span class="muted">Request an introduction and we put you in touch.</span></div></li>{% endif %}
+</ul>
+{% include "partials/_safety_note.html" %}
+</aside>
+</div>
+{% if similar %}
+<section class="similar" id="similar" aria-labelledby="similar-h">
+<h2 class="h2" id="similar-h">Similar places</h2>
+<div class="grid grid-4">{% for listing in similar %}{% include "listings/_card.html" with listing=listing %}{% endfor %}</div>
+</section>
+{% endif %}
+</div>
+
+<div class="interest-bar">
+<p class="detail-price">{{ listing.price_usd|price_toggle }} <span>/ month</span></p>
+<a class="btn btn-primary" href="{{ enquire_url }}">{% if direct_requests %}Send a request{% else %}Request Introduction{% endif %}</a>
+<a class="btn btn-outline btn-icon" href="{{ share_url }}" rel="noopener" aria-label="Share on WhatsApp">{% icon "share" %}</a>
+</div>
+{% endblock %}
+{% block body_class %}{% endblock %}
+{% block tabbar %}{% endblock %}
+{% block scripts %}<script src="{% static 'js/gallery.js' %}?v=20261117" defer></script>{% endblock %}

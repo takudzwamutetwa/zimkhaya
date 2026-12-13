@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container narrow section">
+<h1 class="h1">This link is no longer valid</h1>
+<p>The link may have been replaced by a newer one, or it may be incomplete. Check that you copied the whole link.</p>
+{% if admin_wa_url %}<p><a class="btn btn-primary" href="{{ admin_wa_url }}">Message us on WhatsApp</a></p>{% endif %}
+<p><a class="btn btn-secondary" href="{% url 'listings:home' %}">Back to home</a></p>
+</div>
+{% endblock %}

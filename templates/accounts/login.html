@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container auth">
+<div class="auth-head">
+<h1 class="h1">Sign in</h1>
+<p>For owners and agents. Looking for a place? You do not need an account.</p>
+</div>
+<form method="post" class="panel auth-card" novalidate data-auth-form>
+{% csrf_token %}
+{% if form.errors %}<p class="alert-inline" role="alert">{% icon "warning" %}<span>{% if form.non_field_errors %}{{ form.non_field_errors.0 }}{% else %}Enter your email and password.{% endif %}</span></p>{% endif %}
+<div class="field"><label for="id_username">Email</label><input type="email" name="username" id="id_username" value="{{ form.username.value|default:'' }}" autocomplete="username" autocapitalize="none" spellcheck="false" inputmode="email" required{% if not form.errors %} autofocus{% endif %}></div>
+{% include "accounts/_password_field.html" with field=form.password label="Password" autocomplete="current-password" %}
+<p class="auth-meta"><a href="{% url 'accounts:password_reset' %}">Forgot your password?</a></p>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn btn-primary btn-block btn-lg" type="submit" data-submit data-label="Sign in" data-busy="Signing in...">Sign in</button>
+</form>
+<p class="auth-alt">New here? <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">Create an account</a></p>
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/auth.js' %}?v=20261208" defer></script>{% endblock %}

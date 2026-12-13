@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<section class="hero2">
+{% if hero_photo %}<img class="hero2-photo" src="{{ hero_photo }}"{% if hero_photo_small %} srcset="{{ hero_photo_small }} 800w, {{ hero_photo }} 1200w" sizes="100vw"{% endif %} alt="" width="1200" height="900" fetchpriority="high" decoding="async">{% else %}{% with hero=recent.0.cover %}{% if hero and not recent.0.is_demo %}<img class="hero2-photo" src="{{ hero.image_large.url }}" srcset="{{ hero.image_medium.url }} 800w, {{ hero.image_large.url }} 1600w" sizes="100vw" alt="" width="800" height="600" fetchpriority="high" decoding="async">{% else %}<div class="hero2-art" aria-hidden="true"></div>{% endif %}{% endwith %}{% endif %}
+<div class="container hero2-inner">
+<span class="eyebrow">Zimbabwe rentals</span>
+<h1 class="display">Find somewhere to <span class="accent">call home.</span></h1>
+<p class="hero2-sub">Rooms, cottages, flats and houses across Zimbabwe. Every listing is checked by a person before it goes live.</p>
+<search><form class="hero2-search" action="{% url 'listings:search' %}" method="get" data-cascade data-suburbs-url="{% url 'listings:location_suburbs' %}">
+<div class="field">
+<label for="h-city">City or town</label>
+<select id="h-city" name="city" data-city-select><option value="">Anywhere in Zimbabwe</option>{% for c in cities %}<option value="{{ c.slug }}">{{ c.name }}{% if c.n %} ({{ c.n }}){% endif %}</option>{% endfor %}</select>
+</div>
+<div class="field">
+<label for="h-suburb">Suburb</label>
+<select id="h-suburb" name="suburb" data-suburb-select data-key="slug"><option value="">Any suburb</option></select>
+</div>
+<div class="field">
+<label for="h-type">Property type</label>
+<select id="h-type" name="type"><option value="">Any type</option>{% for value, label in types %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+</div>
+<div class="field">
+<label for="h-budget">Budget per month</label>
+<select id="h-budget" name="budget">{% for value, label, low, high in budgets %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+</div>
+<button class="btn btn-primary btn-lg" type="submit">{% icon "search" %}<span>Search</span></button>
+</form></search>
+<ul class="hero2-points">
+<li>{% icon "check" %}<span>Reviewed before publishing</span></li>
+<li>{% icon "check" %}<span>No account needed</span></li>
+<li>{% icon "check" %}<span>Nothing to pay until an owner accepts</span></li>
+</ul>
+</div>
+</section>
+
+{% if popular_cities %}
+<section class="sec container">
+<div class="sec-head"><div><span class="eyebrow eyebrow-dark">Browse by city</span><h2 class="h2">Where do you want to live?</h2></div></div>
+<ul class="city-chips">
+{% for c in popular_cities %}<li><a class="city-chip" href="{% url 'listings:city' c.slug %}"><span>{{ c.name }}</span><span class="city-n">{{ c.n }}</span></a></li>{% endfor %}
+</ul>
+</section>
+{% endif %}
+
+{% if popular %}
+<section class="sec container">
+<div class="sec-head"><div><span class="eyebrow eyebrow-dark">Explore</span><h2 class="h2">Popular locations</h2></div></div>
+<ul class="tiles">
+{% for s in popular %}<li><a class="tile" href="{% url 'listings:place' s.city_slug s.slug %}"><span class="tile-name">{{ s.name }}</span><span class="tile-city">{{ s.city }}</span><span class="tile-n">{% icon "pin" %}<span>{{ s.n }} {% if s.n == 1 %}place{% else %}places{% endif %}</span></span></a></li>{% endfor %}
+</ul>
+</section>
+{% endif %}
+
+<section class="sec container">
+<div class="sec-head">
+<div><span class="eyebrow eyebrow-dark">Just listed</span><h2 class="h2">Recently added</h2></div>
+<a class="link-more" href="{% url 'listings:rentals' %}">View all {% icon "chevron-right" %}</a>
+</div>
+{% if recent %}
+<div class="grid grid-4">
+{% for listing in recent %}{% include "listings/_card.html" with listing=listing eager=forloop.first %}{% endfor %}
+</div>
+{% else %}
+<div class="empty">
+<img class="empty-art" src="{% static 'img/illustrations/house.svg' %}" alt="" width="160" height="120">
+<h3 class="h3">No listings yet</h3>
+<p>New places are added every week. Have somewhere to rent out?</p>
+<a class="btn btn-primary" href="{% url 'submissions:submit' %}">List accommodation</a>
+</div>
+{% endif %}
+</section>
+
+<section class="sec container sec-tint">
+<div class="sec-head"><div><span class="eyebrow eyebrow-dark">Why ZimKhaya</span><h2 class="h2">Renting made clearer</h2></div></div>
+<div class="why">
+<div class="why-item"><span class="why-icon">{% icon "shield" %}</span><div><h3>Checked by a person</h3><p>Every listing is reviewed before it appears.</p></div></div>
+<div class="why-item"><span class="why-icon">{% icon "image" %}</span><div><h3>Photos first</h3><p>See the place properly before you ask about it.</p></div></div>
+<div class="why-item"><span class="why-icon">{% icon "chat" %}</span><div><h3>We make the introduction</h3><p>Request an introduction and we put you in touch.</p></div></div>
+</div>
+</section>
+
+<section class="sec container">
+<div class="bar"><span class="bar-icon">{% icon "home" %}</span><h2>How it works</h2></div>
+<ol class="steps">
+<li><span class="step-n">1</span><h3 class="h3">Submit listing</h3><p>Owners and agents fill in a short form with photos. No account needed.</p></li>
+<li><span class="step-n">2</span><h3 class="h3">Admin review</h3><p>A person checks every listing before it appears.</p></li>
+<li><span class="step-n">3</span><h3 class="h3">Go live</h3><p>The listing goes online with a price, a suburb and photos.</p></li>
+<li><span class="step-n">4</span><h3 class="h3">Connect</h3><p>Seekers request an introduction and we put you in touch.</p></li>
+</ol>
+</section>
+
+<section class="sec container">
+<div class="band">
+<div>
+<h2 class="h2">Have a place to rent out?</h2>
+<p>List it for free in about two minutes. We review it and put it in front of people looking across Zimbabwe.</p>
+</div>
+<a class="btn btn-accent btn-lg" href="{% url 'submissions:submit' %}">List accommodation</a>
+</div>
+</section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/locations.js' %}" defer></script>{% endblock %}

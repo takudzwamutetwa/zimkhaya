@@ -1,0 +1,24 @@
+{% load zimstay %}
+<fieldset class="fgroup loc" data-loc data-suburbs-url="{% url 'listings:location_suburbs' %}" data-similar-url="{% url 'listings:location_similar' %}">
+<legend>Where is it?</legend>
+{% include "submissions/_field.html" with field=form.city bare=True %}
+{% include "submissions/_field.html" with field=form.suburb bare=True %}
+
+<div class="loc-new">
+<label class="check loc-toggle"><input type="checkbox" data-toggle="suburb"{% if form.new_suburb_name.value %} checked{% endif %}><span>My suburb or area is not in the list</span></label>
+<div class="loc-fields{% if form.new_suburb_name.value or form.new_suburb_name.errors %} is-open{% endif %}" data-fields="suburb">
+{% include "submissions/_field.html" with field=form.new_suburb_name bare=True %}
+<ul class="loc-similar" data-similar="suburb" aria-live="polite"></ul>
+</div>
+</div>
+
+<div class="loc-new">
+<label class="check loc-toggle"><input type="checkbox" data-toggle="city"{% if form.new_city_name.value %} checked{% endif %}><span>My city or town is not in the list</span></label>
+<div class="loc-fields{% if form.new_city_name.value or form.new_city_name.errors or form.new_city_province.errors %} is-open{% endif %}" data-fields="city">
+{% include "submissions/_field.html" with field=form.new_city_name bare=True %}
+<ul class="loc-similar" data-similar="city" aria-live="polite"></ul>
+{% include "submissions/_field.html" with field=form.new_city_province bare=True %}
+</div>
+</div>
+<p class="hint loc-note">New places are added after a quick check, so your listing may take a little longer to go live.</p>
+</fieldset>

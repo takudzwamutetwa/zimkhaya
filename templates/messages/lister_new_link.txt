@@ -1,0 +1,1 @@
+{% autoescape off %}Hi {{ name }}, this is ZimKhaya. Here is your new private link for listing {{ ref }}: {{ manage_url }} The old link no longer works. Please keep this one safe.{% endautoescape %}

@@ -1,0 +1,25 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="page-head"><div><span class="eyebrow eyebrow-dark">Overview</span><h1 class="h1">Dashboard</h1></div><span class="btn-row"><a class="btn btn-primary btn-sm" href="{% url 'manage:create' %}">{% icon "plus" %}<span>Add a listing</span></a><a class="btn btn-outline btn-sm" href="{% url 'listings:home' %}">{% icon "home" %}<span>View site</span></a></span></div>
+<div class="stats">
+<a class="stat" href="{% url 'manage:properties' %}?status=published"><span class="stat-icon stat-green">{% icon "home" %}</span><span class="stat-n">{{ published }}</span><span class="stat-l">Published</span></a>
+<a class="stat" href="{% url 'manage:pending' %}"><span class="stat-icon stat-orange">{% icon "clock" %}</span><span class="stat-n">{{ pending }}</span><span class="stat-l">Pending</span></a>
+<a class="stat" href="{% url 'manage:enquiries' %}"><span class="stat-icon stat-green">{% icon "chat" %}</span><span class="stat-n">{{ enquiries_today }}</span><span class="stat-l">Enquiries today</span></a>
+<a class="stat" href="{% url 'manage:properties' %}?status=paused"><span class="stat-icon stat-red">{% icon "warning" %}</span><span class="stat-n">{{ paused }}</span><span class="stat-l">Paused</span></a>
+</div>
+{% if enquiries_new %}<p><a class="btn btn-primary btn-sm" href="{% url 'manage:enquiries' %}?status=new">{{ enquiries_new }} new introduction request{{ enquiries_new|pluralize }} to answer</a></p>{% endif %}
+{% if needs_reconfirm %}<p><a href="{% url 'manage:reconfirm' %}">{{ needs_reconfirm }} listing{{ needs_reconfirm|pluralize }} need{{ needs_reconfirm|pluralize:"s," }} reconfirmation</a>.</p>{% endif %}
+{% if reports_open %}<p><a href="{% url 'manage:reports' %}?status=open">{{ reports_open }} open report{{ reports_open|pluralize }} about listings</a>.</p>{% endif %}
+{% if changes %}<p class="muted"><a href="{% url 'manage:properties' %}?status=changes_requested">{{ changes }} listing{{ changes|pluralize }} waiting for the lister to make changes</a>.</p>{% endif %}
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "clock" %}</span><h2>Recent submissions</h2></div>
+{% if recent %}
+<ul class="queue">{% for listing in recent %}{% include "manage/_row.html" %}{% endfor %}</ul>
+<p class="box-foot"><a class="link-more" href="{% url 'manage:pending' %}">View all {% icon "chevron-right" %}</a></p>
+{% else %}
+<div class="empty"><h3 class="h3">Nothing is waiting</h3><p>New submissions appear here and in your email.</p></div>
+{% endif %}
+</section>
+{% endblock %}

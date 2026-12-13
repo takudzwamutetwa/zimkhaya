@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container auth">
+<div class="auth-head"><h1 class="h1">Two-step check</h1></div>
+{% if enrolled %}
+<form method="post" class="panel auth-card" novalidate>
+{% csrf_token %}
+<p>Open your authenticator app and type the 6-digit code for this site.</p>
+{% if error %}<p class="alert-inline" role="alert">{% icon "warning" %}<span>{{ error }}</span></p>{% endif %}
+<div class="field"><label for="id_code">6-digit code</label><input type="text" name="code" id="id_code" inputmode="numeric" pattern="[0-9 ]*" autocomplete="one-time-code" maxlength="7" required autofocus></div>
+<input type="hidden" name="next" value="{{ next }}">
+<button class="btn btn-primary btn-block btn-lg" type="submit">Continue</button>
+</form>
+{% else %}
+<div class="panel auth-card">
+<p class="alert-inline" role="alert">{% icon "warning" %}<span>This account has no authenticator set up, so it cannot open the staff console.</span></p>
+<p>The site owner sets it up on the server with <code>python manage.py enroll_2fa USERNAME</code>.</p>
+</div>
+{% endif %}
+<form method="post" action="{% url 'manage:logout' %}" class="btn-row">{% csrf_token %}<button class="btn btn-secondary" type="submit">Sign out</button></form>
+</div>
+{% endblock %}

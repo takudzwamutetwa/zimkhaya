@@ -1,0 +1,36 @@
+{% load zimstay %}
+<footer class="site-footer">
+<div class="container footer-grid">
+<div>
+<p class="footer-brand">{% include "partials/_mark.html" with light=True %}<span>{{ site.site_name }}</span></p>
+<p class="footer-tag">{{ site.tagline }}</p>
+{% if site.admin_whatsapp or site.admin_email %}
+<p class="footer-contact">Questions?
+{% if admin_wa_url %}<a href="{{ admin_wa_url }}">WhatsApp us</a>{% endif %}{% if admin_wa_url and site.admin_email %} or {% endif %}{% if site.admin_email %}<a href="mailto:{{ site.admin_email }}">{{ site.admin_email }}</a>{% endif %}
+</p>
+{% endif %}
+</div>
+<ul class="footer-links">
+<li><a href="{% url 'listings:home' %}">Home</a></li>
+<li><a href="{% url 'listings:rentals' %}">Browse</a></li>
+<li><a href="{% url 'submissions:submit' %}">List accommodation</a></li>
+<li><a href="{% url 'core:help' %}">Help</a></li>
+<li><a href="{% url 'core:safety' %}">Safety tips</a></li>
+<li><a href="{% url 'core:privacy' %}">Privacy</a></li>
+<li><a href="{% url 'core:terms' %}">Terms</a></li>
+</ul>
+</div>
+<div class="container footer-prefs">
+<div class="prefs" role="group" aria-label="Display preferences">
+<span class="prefs-label">Theme</span>
+<button type="button" class="chip-btn" data-theme-set="light" aria-pressed="true">{% icon "sun" %}<span>Light</span></button>
+<button type="button" class="chip-btn" data-theme-set="dark" aria-pressed="false">{% icon "moon" %}<span>Dark</span></button>
+<button type="button" class="chip-btn" data-theme-set="auto" aria-pressed="false"><span>Match my device</span></button>
+</div>
+<div class="prefs" role="group" aria-label="Data and currency">
+<button type="button" class="chip-btn" data-datasaver aria-pressed="false">{% icon "leaf" %}<span>Data saver</span></button>
+{% if zig_rate %}<button type="button" class="chip-btn" data-currency-toggle aria-pressed="false" title="Approximate, at ZiG {{ zig_rate }} per US$1. Rent is agreed in US$.">{% icon "chat" %}<span data-currency-label>Show prices in ZiG</span></button>{% endif %}
+<button type="button" class="chip-btn" data-install hidden>{% icon "download" %}<span>Install the app</span></button>
+</div>
+</div>
+</footer>

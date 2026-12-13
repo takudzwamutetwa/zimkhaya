@@ -1,0 +1,12 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Agents</h1>
+<p class="muted">An agent's listings cannot go live until you approve the agent. Suspending an agent hides their live listings at once.</p>
+<h2 class="h2">Waiting for approval ({{ pending|length }})</h2>
+{% for p in pending %}{% include "manage/_agent_row.html" with p=p approve=True %}{% empty %}<p class="muted">None.</p>{% endfor %}
+<h2 class="h2">Approved ({{ approved|length }})</h2>
+{% for p in approved %}{% include "manage/_agent_row.html" with p=p suspend=True %}{% empty %}<p class="muted">None.</p>{% endfor %}
+<h2 class="h2">Suspended ({{ suspended|length }})</h2>
+{% for p in suspended %}{% include "manage/_agent_row.html" with p=p approve=True %}{% empty %}<p class="muted">None.</p>{% endfor %}
+{% endblock %}

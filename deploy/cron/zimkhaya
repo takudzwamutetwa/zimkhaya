@@ -1,0 +1,9 @@
+# /etc/cron.d/zimkhaya  (times are Harare time)
+CRON_TZ=Africa/Harare
+DJANGO_SETTINGS_MODULE=config.settings.prod
+# Daily jobs: pause unconfirmed listings, expire requests, reconfirm reminders, retention purge, summary email.
+0 6 * * * zimkhaya cd /srv/zimkhaya/app && /srv/zimkhaya/venv/bin/python manage.py run_daily >> /srv/zimkhaya/logs/daily.log 2>&1
+# Backup (database + photos), keeps the newest 14.
+30 2 * * * zimkhaya cd /srv/zimkhaya/app && /srv/zimkhaya/venv/bin/python manage.py backup_site >> /srv/zimkhaya/logs/backup.log 2>&1
+# Fresh Cloudflare ranges once a week.
+15 3 * * 1 root /srv/zimkhaya/app/deploy/cloudflare-ips.sh __MODE__ >> /srv/zimkhaya/logs/cloudflare-ips.log 2>&1

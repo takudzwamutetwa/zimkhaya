@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container section narrow">
+<h1 class="h1">Please try again later</h1>
+<p>You have sent several requests. Please try again later{% if admin_wa_url %} or <a href="{{ admin_wa_url }}">message us on WhatsApp</a>{% endif %}.</p>
+</div>
+{% endblock %}

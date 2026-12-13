@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container section narrow prose">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li><li><a href="{{ request.get_full_path }}" aria-current="page">Safety tips</a></li></ol></nav>
+<h1 class="h1">Safety tips</h1>
+{% include "partials/_safety_note.html" %}
+<h2 class="h2">Before you rent</h2>
+<ul>
+<li>See the property in person, in daylight, and ask to meet the person you are renting from.</li>
+<li>Ask to see proof that they own the property or have the owner's permission to rent it out.</li>
+<li>Be careful if the price looks too good to be true, or if you are rushed to pay.</li>
+<li>Get a written agreement and keep a receipt for every payment.</li>
+<li>Tell a friend or family member where you are going to view a property.</li>
+</ul>
+<h2 class="h2">What ZimKhaya does and does not do</h2>
+<p>A person reads every listing before it appears. We do not visit properties and we do not verify owners, so please use the tips above. ZimKhaya never asks you for money.</p>
+<p>If something looks wrong, tell us and we will look into it.</p>
+</div>
+{% endblock %}

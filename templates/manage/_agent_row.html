@@ -1,0 +1,13 @@
+{% load zimstay %}
+<section class="card-box pay-row">
+<p class="qtitle">{{ p.display_name }} · {{ p.agency_name }}</p>
+<p class="qmeta">{{ p.user.email }} · {{ p.phone|national }} · joined {{ p.created_at|ago }}</p>
+<form method="post" action="{% url 'manage:agent_act' p.pk %}" class="pay-form">
+{% csrf_token %}
+<div class="field"><label for="n-{{ p.pk }}">Note <span class="opt">(optional)</span></label><input type="text" id="n-{{ p.pk }}" name="note" maxlength="300" value="{{ p.agent_note }}"></div>
+<div class="btn-row">
+{% if approve %}<button class="btn btn-primary" type="submit" name="action" value="approve">Approve</button>{% endif %}
+{% if suspend %}<button class="btn btn-danger" type="submit" name="action" value="suspend">Suspend</button>{% endif %}
+</div>
+</form>
+</section>

@@ -1,0 +1,170 @@
+{% extends "manage/base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="detail-head">
+<div>
+<h1 class="h1">{{ listing.title }}</h1>
+<p class="qmeta">{{ listing.reference }} &middot; {% include "manage/_status.html" %}{% if listing.is_demo %} <span class="chip chip-gold">Sample</span>{% endif %}{% if public_url %} &middot; <a href="{{ public_url }}">View on site</a>{% endif %}</p>
+</div>
+<a class="btn btn-outline" href="{% url 'manage:edit' listing.pk %}">Edit details</a>
+</div>
+
+{% if manage_url %}
+<div class="panel panel-key">
+<h2 class="h3">{% icon "shield" %}<span>New private link</span></h2>
+<p><strong>Shown only now.</strong> The old link no longer works. Send this to the lister.</p>
+<label for="manage-link">Private link</label>
+<input type="text" id="manage-link" readonly value="{{ manage_url }}">
+<p class="btn-row"><button type="button" class="btn btn-primary" command="--copy" commandfor="manage-link">Copy link</button><a class="btn btn-outline" href="{{ reissue_wa }}" rel="noopener">{% icon "chat" %}<span>Send on WhatsApp</span></a></p>
+<p class="hint" data-copy-status role="status"></p>
+</div>
+{% endif %}
+
+{% if listing.possible_duplicate_of_id %}
+<div class="alert alert-warning">{% icon "warning" %}<span><strong>Possible duplicate:</strong> {{ listing.duplicate_note }}. <a href="{% url 'manage:detail' listing.possible_duplicate_of_id %}">Open {{ listing.possible_duplicate_of.reference }}</a>.
+<form class="inline-form" method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="dismiss_duplicate"><button class="btn btn-secondary btn-sm" type="submit">It is not a duplicate</button></form></span></div>
+{% endif %}
+
+<div class="review-grid">
+<div class="review-main">
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "image" %}</span><h2>Photos ({{ images|length }})</h2></div>
+{% if images %}
+<ul class="photo-admin">
+{% for img in images %}
+<li>
+<a href="{{ img.image_large.url }}" target="_blank" rel="noopener"><img src="{{ img.image_medium.url }}" width="800" height="600" alt="Photo {{ forloop.counter }}" loading="lazy"></a>
+{% if forloop.first %}<span class="chip chip-green">Cover</span>{% endif %}
+<form class="photo-actions" method="post" action="{% url 'manage:photos' listing.pk %}">{% csrf_token %}<input type="hidden" name="photo" value="{{ img.pk }}">
+{% if not forloop.first %}<button class="btn btn-secondary btn-sm" name="action" value="cover" type="submit">Make cover</button><button class="btn btn-secondary btn-sm" name="action" value="up" type="submit" aria-label="Move photo {{ forloop.counter }} earlier">Earlier</button>{% endif %}
+{% if not forloop.last %}<button class="btn btn-secondary btn-sm" name="action" value="down" type="submit" aria-label="Move photo {{ forloop.counter }} later">Later</button>{% endif %}
+<button class="btn btn-danger btn-sm" name="action" value="remove" type="submit">Remove</button></form>
+</li>
+{% endfor %}
+</ul>
+{% else %}<div class="empty"><p>No photos yet. Add at least one below before this can be published.</p></div>{% endif %}
+<form class="photo-add" method="post" action="{% url 'manage:photos_add' listing.pk %}" enctype="multipart/form-data">{% csrf_token %}
+<div class="field"><label for="add-photos">Add photos</label><input type="file" id="add-photos" name="photos" accept="image/jpeg,image/png,image/webp" multiple required></div>
+<button class="btn btn-secondary btn-sm" type="submit">{% icon "upload" %}<span>Upload</span></button>
+</form>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "phone" %}</span><h2>Private contact</h2></div>
+<div class="box-body">
+<dl class="specs specs-1">
+<div><dt>Name</dt><dd>{{ listing.lister_name }} ({{ listing.get_lister_role_display }})</dd></div>
+<div><dt>Phone</dt><dd>{{ listing.lister_phone|national }}</dd></div>
+{% if listing.lister_email %}<div><dt>Email</dt><dd>{{ listing.lister_email }}</dd></div>{% endif %}
+{% if listing.address_private %}<div><dt>Street address</dt><dd>{{ listing.address_private }}</dd></div>{% endif %}
+</dl>
+<p class="btn-row"><a class="btn btn-outline" href="tel:{{ lister_tel }}">{% icon "phone" %}<span>Call</span></a>
+{% for label, url in wa_buttons %}{% if forloop.last %}<a class="btn btn-outline" href="{{ url }}" rel="noopener">{% icon "chat" %}<span>WhatsApp</span></a>{% endif %}{% endfor %}</p>
+</div>
+</section>
+
+{% if enquiries %}
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "chat" %}</span><h2>Introduction requests ({{ enquiries|length }})</h2></div>
+<ul class="queue">{% for e in enquiries %}<li class="qrow"><div></div><div class="qmain"><a class="qtitle" href="{% url 'manage:enquiry' e.pk %}">{{ e.reference }} &middot; {{ e.seeker_name }}</a><p class="qmeta">{{ e.created_at|fmt_date }}</p></div><div class="qactions"><span class="status-chip st-{{ e.status }}">{{ e.get_status_display }}</span></div></li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+{% include "manage/_location_panel.html" %}
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "home" %}</span><h2>Details</h2></div>
+<div class="box-body">
+<dl class="specs">
+<div><dt>Rent</dt><dd>{{ listing.price_usd|usd }} / month</dd></div>
+<div><dt>Deposit</dt><dd>{% if listing.deposit_usd %}{{ listing.deposit_usd|usd }}{% else %}Not given{% endif %}</dd></div>
+<div><dt>Location</dt><dd>{{ listing.location_label }}</dd></div>
+<div><dt>Type</dt><dd>{{ listing.get_property_type_display }}, {{ listing.get_rental_scope_display|lower }}</dd></div>
+<div><dt>Rooms</dt><dd>{{ listing.bedrooms }} bed, {{ listing.bathrooms }} bath</dd></div>
+<div><dt>Furnished</dt><dd>{% if listing.furnished %}Yes{% else %}No{% endif %}</dd></div>
+<div><dt>Available from</dt><dd>{% if listing.available_from %}{{ listing.available_from|fmt_date }}{% else %}Now{% endif %}</dd></div>
+<div><dt>Suited to</dt><dd>{{ listing.get_tenant_preference_display }}</dd></div>
+<div><dt>Submitted</dt><dd>{{ listing.submitted_at|fmt_date }}</dd></div>
+<div><dt>Last confirmed</dt><dd>{% if listing.last_confirmed_at %}{{ listing.last_confirmed_at|fmt_date }}{% else %}Not yet{% endif %}</dd></div>
+<div><dt>Views</dt><dd>{{ listing.view_count }}</dd></div>
+<div><dt>Terms and permission</dt><dd>{% if listing.terms_accepted_at and listing.authority_confirmed_at %}Confirmed {{ listing.terms_accepted_at|fmt_date }}{% else %}Not recorded{% endif %}</dd></div>
+</dl>
+<h3 class="h3">Description</h3>
+<div class="prose">{{ listing.description|linebreaks }}</div>
+{% if listing.house_rules %}<h3 class="h3">House rules</h3><div class="prose">{{ listing.house_rules|linebreaks }}</div>{% endif %}
+{% if listing.amenities.all %}<h3 class="h3">Amenities</h3><ul class="chip-row">{% for a in listing.amenities.all %}<li><span class="chip">{{ a.label }}</span></li>{% endfor %}</ul>{% endif %}
+</div>
+</section>
+</div>
+
+<div class="review-side">
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "check" %}</span><h2>Actions</h2></div>
+<div class="box-body actions">
+{% if listing.status == "pending" %}
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="approve">
+<button class="btn btn-primary btn-block btn-lg" type="submit"{% if not has_photo %} disabled{% endif %}>Approve and publish</button>
+{% if not has_photo %}<p class="hint">It needs at least one photo before it can go live.</p>{% endif %}</form>
+<details class="act-box"><summary class="btn btn-secondary btn-block">Request changes</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="request_changes">
+<label for="rc-msg">Message to the lister (required)</label><textarea id="rc-msg" name="message" rows="4" maxlength="1000" required></textarea>
+<button class="btn btn-primary" type="submit">Send request</button></form></details>
+<details class="act-box"><summary class="btn btn-danger btn-block">Reject</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reject">
+<label for="rj-msg">Reason (required)</label><textarea id="rj-msg" name="message" rows="3" maxlength="1000" required></textarea>
+<button class="btn btn-danger" type="submit">Reject listing</button></form></details>
+{% elif listing.status == "changes_requested" or listing.status == "rejected" %}
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="return_to_review"><button class="btn btn-primary btn-block" type="submit">Move back to review</button></form>
+{% elif listing.status == "published" %}
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reconfirm"><button class="btn btn-primary btn-block" type="submit">Mark as confirmed today</button></form>
+<details class="act-box"><summary class="btn btn-secondary btn-block">Pause</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="pause"><label for="ps-msg">Reason (optional)</label><textarea id="ps-msg" name="message" rows="2" maxlength="1000"></textarea><button class="btn btn-primary" type="submit">Pause listing</button></form></details>
+<details class="act-box"><summary class="btn btn-secondary btn-block">Mark as rented</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="rented"><p>It will be hidden from the website.</p><button class="btn btn-primary" type="submit">Yes, mark as rented</button></form></details>
+{% elif listing.status == "paused" %}
+<details class="act-box"><summary class="btn btn-primary btn-block">Resume</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="resume"><p>Only resume if you have checked the place is still available. This marks it as confirmed today.</p><button class="btn btn-primary" type="submit">Resume listing</button></form></details>
+{% elif listing.status == "rented" %}
+<details class="act-box"><summary class="btn btn-primary btn-block">Back on the market</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reopen"><p>Only do this if the place is available again. It will be shown on the website as confirmed today.</p><button class="btn btn-primary" type="submit">Publish again</button></form></details>
+{% else %}
+<p class="muted">This listing is archived. It is kept for records only.</p>
+{% endif %}
+{% if listing.status != "archived" %}
+<details class="act-box"><summary class="btn btn-outline btn-block">Reissue private link</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reissue"><p>Creates a new link and stops the old one working straight away.</p><button class="btn btn-primary" type="submit">Create new link</button></form></details>
+<details class="act-box"><summary class="btn btn-outline btn-block">Archive</summary>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="archive"><p>Hides the listing everywhere. It is kept for records and cannot be undone here.</p><button class="btn btn-danger" type="submit">Archive listing</button></form></details>
+{% endif %}
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "chat" %}</span><h2>Message the lister</h2></div>
+<div class="box-body actions">
+{% for label, url in wa_buttons %}<a class="btn btn-outline btn-block" href="{{ url }}" rel="noopener">{% icon "chat" %}<span>{{ label }}</span></a>{% endfor %}
+<p class="hint">Opens WhatsApp with the message ready to send.</p>
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "list" %}</span><h2>Admin notes</h2></div>
+<div class="box-body">
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="notes">
+<label class="sr-only" for="admin_notes">Admin notes</label>
+<textarea id="admin_notes" name="admin_notes" rows="4" maxlength="2000">{{ listing.admin_notes }}</textarea>
+<p class="hint">Only staff can see these notes.</p>
+<button class="btn btn-secondary" type="submit">Save notes</button></form>
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "clock" %}</span><h2>History</h2></div>
+<ul class="trail">
+{% for row in trail %}<li><strong>{{ row.action|label }}</strong>{% if row.from_value or row.to_value %} <span class="muted">{{ row.from_value }} &rarr; {{ row.to_value }}</span>{% endif %}<br><span class="muted">{{ row.created_at|fmt_date }} &middot; {{ row.actor_label }}</span>{% if row.note %}<br>{{ row.note }}{% endif %}</li>{% empty %}<li class="muted">No history yet.</li>{% endfor %}
+</ul>
+</section>
+</div>
+</div>
+{% endblock %}
+{% block scripts %}{% if manage_url %}<script src="{% static 'js/copy.js' %}?v=20261116" defer></script>{% endif %}{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container section narrow centered">
+<h1 class="h1">You do not have access to this page</h1>
+<p>This page is only for the site owner.</p>
+<p class="btn-row"><a class="btn btn-primary" href="/">Back to home</a><a class="btn btn-secondary" href="{% url 'manage:dashboard' %}">Staff dashboard</a></p>
+</div>
+{% endblock %}

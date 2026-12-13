@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container section">
+<div class="acct-head">
+<div>
+<h1 class="h1">{{ profile.display_name }}</h1>
+<p class="muted">{{ profile.get_role_display }}{% if profile.agency_name %} · {{ profile.agency_name }}{% endif %}</p>
+</div>
+<form method="post" action="{% url 'accounts:logout' %}">{% csrf_token %}<button class="btn btn-outline" type="submit">Sign out</button></form>
+</div>
+{% if profile.is_agent and not profile.is_approved_agent %}
+<div class="alert alert-warning" role="status">{% icon "clock" %}<span>{% if profile.agent_status == "suspended" %}Your agent account is suspended. Your listings are hidden. Please contact us.{% else %}Your agent account is waiting for approval. You can add listings now; they go live once we approve you.{% endif %}</span></div>
+{% endif %}
+{% include "accounts/_tabs.html" %}
+{% if listings %}
+<ul class="acct-list">
+{% for l in listings %}
+<li class="acct-item">
+<div class="acct-thumb">{% with c=l.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="" loading="lazy">{% else %}<span class="noimg">{% icon "image" %}</span>{% endif %}{% endwith %}</div>
+<div class="acct-body">
+<p class="summary-title">{{ l.title }}</p>
+<p class="muted">{{ l.reference }} · {{ l.price_usd|usd }} / month · {{ l.location_label }}</p>
+<p><span class="chip">{{ l.get_status_display }}</span>{% if l.last_confirmed_at %} <span class="muted">Confirmed {{ l.last_confirmed_at|ago }}</span>{% endif %}</p>
+<div class="btn-row">
+{% if l.status == "published" or l.status == "paused" %}
+<form method="post" action="{% url 'accounts:listing_action' l.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reconfirm"><button class="btn btn-secondary" type="submit">Still available</button></form>
+{% endif %}
+{% if l.status == "published" %}
+<form method="post" action="{% url 'accounts:listing_action' l.pk %}">{% csrf_token %}<input type="hidden" name="action" value="unavailable"><button class="btn btn-outline" type="submit">Mark unavailable</button></form>
+{% elif l.status == "rented" %}
+<form method="post" action="{% url 'accounts:listing_action' l.pk %}">{% csrf_token %}<input type="hidden" name="action" value="available"><button class="btn btn-outline" type="submit">Available again</button></form>
+{% endif %}
+{% if l.status == "published" %}<a class="btn btn-outline" href="{{ l.get_absolute_url }}">View</a>{% endif %}
+</div>
+</div>
+</li>
+{% endfor %}
+</ul>
+{% else %}
+<div class="panel"><p>You have no listings yet.</p><a class="btn btn-primary" href="{% url 'submissions:submit' %}">Add your first listing</a></div>
+{% endif %}
+</div>
+{% endblock %}

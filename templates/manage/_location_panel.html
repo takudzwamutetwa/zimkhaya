@@ -1,0 +1,33 @@
+{% load zimstay %}
+{% if loc_review %}
+<section class="card-box loc-review" id="location">
+<div class="bar"><span class="bar-icon">{% icon "pin" %}</span><h2>New place to check</h2></div>
+<div class="box-body">
+<p>The lister typed a place that is not on the site yet. It cannot go live until you add it or merge it into one that already exists.</p>
+<dl class="specs">
+<div><dt>Town or city</dt><dd>{{ loc_review.city.name }}{% if loc_review.city_pending %} <span class="status-chip st-pending">New</span>{% endif %}</dd></div>
+<div><dt>Suburb or area</dt><dd>{{ loc_review.suburb.name }}{% if loc_review.suburb_pending %} <span class="status-chip st-pending">New</span>{% endif %}</dd></div>
+</dl>
+<form method="post" action="{% url 'manage:listing_location' listing.pk %}" class="stack">
+{% csrf_token %}
+{% if loc_review.city_pending %}
+{% if loc_review.city_matches %}<p class="loc-warn">Looks like an existing town: {% for m in loc_review.city_matches %}<strong>{{ m.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<div class="field"><label for="city_target">Town or city</label>
+<select id="city_target" name="city_target"><option value="">Choose a town to merge into</option>{% for c in loc_review.all_cities %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}</select></div>
+<div class="btn-row">
+<button class="btn btn-primary" type="submit" name="city_action" value="approve">Add {{ loc_review.city.name }} as a new town</button>
+<button class="btn btn-outline" type="submit" name="city_action" value="merge">Merge into the town chosen</button>
+</div>
+{% else %}
+{% if loc_review.suburb_matches %}<p class="loc-warn">Looks like an existing suburb: {% for m in loc_review.suburb_matches %}<strong>{{ m.name }}</strong>{% if not forloop.last %}, {% endif %}{% endfor %}.</p>{% endif %}
+<div class="field"><label for="suburb_target">Suburb in {{ loc_review.city.name }}</label>
+<select id="suburb_target" name="suburb_target"><option value="">Choose a suburb to merge into</option>{% for s in loc_review.city_suburbs %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}</select></div>
+<div class="btn-row">
+<button class="btn btn-primary" type="submit" name="suburb_action" value="approve">Add {{ loc_review.suburb.name }} to {{ loc_review.city.name }}</button>
+<button class="btn btn-outline" type="submit" name="suburb_action" value="merge">Merge into the suburb chosen</button>
+</div>
+{% endif %}
+</form>
+</div>
+</section>
+{% endif %}

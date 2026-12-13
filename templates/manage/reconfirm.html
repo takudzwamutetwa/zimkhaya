@@ -1,0 +1,31 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Needs reconfirmation</h1>
+<p class="muted">Live listings not confirmed for {{ flag_days }} days or more{% if auto_pause_enabled %}. They are paused automatically at {{ pause_days }} days{% else %}. Automatic pausing is switched off in Settings{% endif %}. A paused listing is hidden, never deleted, and comes back when the lister or you confirm it.</p>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "clock" %}</span><h2>{{ page.paginator.count }} to check</h2></div>
+{% if page.object_list %}
+<ul class="queue">
+{% for listing in page %}{% include "manage/_reconfirm_row.html" with paused_row=False %}{% endfor %}
+</ul>
+{% else %}<div class="empty"><h3 class="h3">Everything is up to date</h3><p>No live listing has gone {{ flag_days }} days without confirmation.</p></div>{% endif %}
+</section>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+
+{% if paused %}
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "warning" %}</span><h2>Paused automatically ({{ paused|length }})</h2></div>
+<ul class="queue">
+{% for listing in paused %}{% include "manage/_reconfirm_row.html" with paused_row=True %}{% endfor %}
+</ul>
+</section>
+{% endif %}
+{% endblock %}

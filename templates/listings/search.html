@@ -1,0 +1,124 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="search-head">
+<div class="container search-top">
+<nav class="crumbs crumbs-light" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li>{% if crumbs %}{% for label, url in crumbs %}<li><a href="{{ url }}"{% if forloop.last %} aria-current="page"{% endif %}>{{ label }}</a></li>{% endfor %}{% else %}<li><a href="{{ request.get_full_path }}" aria-current="page">Browse</a></li>{% endif %}</ol></nav>
+<h1 class="h1">{{ heading|default:place }}</h1>
+<p aria-live="polite"><strong>{{ count }}</strong> {% if count == 1 %}place{% else %}places{% endif %} found</p>
+</div>
+</div>
+<div class="container search-page">
+
+<div class="search-layout">
+<dialog class="filters" id="filters-dialog" closedby="any" aria-labelledby="filters-title">
+<search aria-label="Filter places">
+<form id="filters" action="{% url 'listings:search' %}" method="get" data-count-url="{% url 'listings:search_count' %}" data-suburbs-url="{% url 'listings:location_suburbs' %}">
+<div class="filters-head">
+<h2 class="h3" id="filters-title">Filters</h2>
+<button type="button" class="sheet-close" command="close" commandfor="filters-dialog" aria-label="Close filters">{% icon "close" %}</button>
+</div>
+<div class="filters-body">
+<fieldset class="fgroup" data-loc-filter>
+<legend>Location</legend>
+<label for="f-city">City or town</label>
+<select id="f-city" name="city" data-city-select><option value="">All of Zimbabwe</option>{% for c in cities %}<option value="{{ c.slug }}"{% if selected_city and c.pk == selected_city.pk %} selected{% endif %}>{{ c.name }}{% if c.n %} ({{ c.n }}){% endif %}</option>{% endfor %}</select>
+<label for="f-suburb">Suburb or area</label>
+<select id="f-suburb" name="suburb" data-suburb-select data-key="slug"><option value="">{% if selected_city %}Any suburb in {{ selected_city.name }}{% else %}Any suburb{% endif %}</option>{% for s in suburbs %}<option value="{{ s.slug }}"{% if s.slug in params.suburbs %} selected{% endif %}>{{ s.name }}{% if s.n %} ({{ s.n }}){% endif %}</option>{% endfor %}</select>
+{% if not selected_city %}<p class="hint">Choose a city to pick a suburb.</p>{% endif %}
+</fieldset>
+<fieldset class="fgroup">
+<legend>Property type</legend>
+{% for value, label in types %}<label class="check"><input type="checkbox" name="type" value="{{ value }}"{% if value in params.types %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+</fieldset>
+<fieldset class="fgroup">
+<legend>Price per month (US$)</legend>
+<div class="price-row">
+<div><label for="f-min">Min</label><input id="f-min" name="min" type="number" inputmode="numeric" min="0" step="10" value="{{ params.min|default_if_none:'' }}" placeholder="0"></div>
+<div><label for="f-max">Max</label><input id="f-max" name="max" type="number" inputmode="numeric" min="0" step="10" value="{{ params.max|default_if_none:'' }}" placeholder="Any"></div>
+</div>
+</fieldset>
+<fieldset class="fgroup">
+<legend>Availability</legend>
+<label class="check"><input type="checkbox" name="available" value="now"{% if params.available %} checked{% endif %}><span>Available now</span></label>
+</fieldset>
+<fieldset class="fgroup">
+<legend>Bedrooms</legend>
+<div class="pills">
+<label class="pill"><input type="radio" name="beds" value=""{% if not params.beds %} checked{% endif %}><span>Any</span></label>
+{% for n in "1234" %}<label class="pill"><input type="radio" name="beds" value="{{ n }}"{% if params.beds == n %} checked{% endif %}><span>{{ n }}{% if n == "4" %}+{% endif %}</span></label>{% endfor %}
+</div>
+</fieldset>
+<fieldset class="fgroup">
+<legend>Rental type</legend>
+<label class="check"><input type="radio" name="scope" value=""{% if not params.scope %} checked{% endif %}><span>Any</span></label>
+{% for value, label in scopes %}<label class="check"><input type="radio" name="scope" value="{{ value }}"{% if params.scope == value %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+</fieldset>
+<fieldset class="fgroup">
+<legend>Furnishing</legend>
+<label class="check"><input type="checkbox" name="furnished" value="1"{% if params.furnished %} checked{% endif %}><span>Furnished</span></label>
+</fieldset>
+<fieldset class="fgroup">
+<legend>Amenities</legend>
+{% for key, label in amenity_groups %}<label class="check"><input type="checkbox" name="amenity" value="{{ key }}"{% if key in params.amenities %} checked{% endif %}><span>{{ label }}</span></label>{% endfor %}
+</fieldset>
+{% if params.q %}<input type="hidden" name="q" value="{{ params.q }}">{% endif %}
+{% if params.sort != "new" %}<input type="hidden" name="sort" value="{{ params.sort }}">{% endif %}
+</div>
+<div class="filters-foot">
+<a class="btn btn-secondary" href="{% url 'listings:search' %}">Clear all</a>
+<button class="btn btn-primary" type="submit" data-apply>Apply filters</button>
+</div>
+</form>
+</search>
+</dialog>
+
+<section class="results" id="results" aria-label="Results">
+<div class="results-bar">
+<button type="button" class="btn btn-outline filter-btn" command="show-modal" commandfor="filters-dialog">{% icon "filter" %}<span>Filters</span></button>
+<form class="sort-form" action="{% url 'listings:search' %}" method="get">
+{% for k, v in hidden_pairs %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+<label for="sort">Sort</label>
+<select id="sort" name="sort">{% for value, label in sorts %}<option value="{{ value }}"{% if params.sort == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select>
+<button class="btn btn-secondary" type="submit">Sort</button>
+</form>
+</div>
+
+<div class="saved-searches" data-saved-searches>
+<button type="button" class="chip-btn" data-save-search>{% icon "heart" %}<span>Save this search</span></button>
+<details class="saved-list" data-saved-list hidden><summary>Saved searches</summary><ul></ul></details>
+<p class="sr-only" role="status" data-saved-status></p>
+</div>
+
+{% if chips %}
+<ul class="chip-row chips-active" aria-label="Active filters">
+{% for label, qs in chips %}<li><a class="chip chip-removable" href="{% url 'listings:search' %}{% if qs %}?{{ qs }}{% endif %}" aria-label="Remove filter {{ label }}">{{ label }} {% icon "close" "icon icon-sm" %}</a></li>{% endfor %}
+</ul>
+{% endif %}
+
+{% if page.object_list %}
+<div class="grid grid-3">
+{% for listing in page %}{% include "listings/_card.html" with listing=listing eager=forloop.first %}{% endfor %}
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?{% if base_qs %}{{ base_qs }}&amp;{% endif %}page={{ page.previous_page_number }}" rel="prev">{% icon "chevron-left" %}<span>Previous</span></a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?{% if base_qs %}{{ base_qs }}&amp;{% endif %}page={{ page.next_page_number }}" rel="next"><span>Next</span>{% icon "chevron-right" %}</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty">
+<img class="empty-art" src="{% static 'img/illustrations/search.svg' %}" alt="" width="160" height="120">
+<h2 class="h3">Nothing fits just yet</h2>
+<p>Try removing a filter or widening the price range. New places are added every week.</p>
+{% if selected_city %}<p>Nothing is listed in {{ selected_city.name }} with these filters yet. Do you know a place to rent there? <a href="{% url 'submissions:submit' %}">List it for free</a>.</p>{% endif %}
+<p class="btn-row"><a class="btn btn-primary" href="{% url 'listings:search' %}">Clear filters</a><a class="btn btn-secondary" href="{% url 'submissions:submit' %}">List accommodation</a></p>
+</div>
+{% endif %}
+</section>
+</div>
+{% if landing %}{% include "listings/_landing_info.html" %}{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/locations.js' %}" defer></script><script src="{% static 'js/filters.js' %}?v=20261116" defer></script><script src="{% static 'js/saved_searches.js' %}?v=20261117" defer></script>{% endblock %}

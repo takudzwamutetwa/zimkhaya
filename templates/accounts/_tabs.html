@@ -1,0 +1,5 @@
+<nav class="acct-tabs" aria-label="My account">
+<a href="{% url 'accounts:dashboard' %}"{% if active == "listings" %} class="is-active" aria-current="page"{% endif %}>My listings</a>
+<a href="{% url 'contactrequests:inbox' %}"{% if active == "requests" %} class="is-active" aria-current="page"{% endif %}>Requests{% if waiting %}<span class="badge">{{ waiting }}</span>{% endif %}</a>
+<a href="{% url 'submissions:submit' %}">Add a listing</a>
+</nav>

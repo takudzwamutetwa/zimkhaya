@@ -1,0 +1,49 @@
+{% load static zimstay %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% if page_title %}{{ page_title }} | {% endif %}{{ site.site_name }} admin</title>
+<link rel="icon" href="{% static 'img/favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'css/zimstay.css' %}">
+</head>
+<body class="admin-body">
+{% include "partials/_icons.html" %}
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="admin">
+<header class="admin-top">
+<a class="brand" href="{% url 'manage:dashboard' %}">{% include "partials/_mark.html" with light=True %}<span class="brand-name">{{ site.site_name }}</span></a>
+<button type="button" class="menu-btn" popovertarget="admin-menu" aria-label="Open menu">{% icon "menu" %}<span>Menu</span></button>
+</header>
+<aside class="sidebar" id="admin-menu" popover aria-label="Admin">
+<button type="button" class="menu-close" popovertarget="admin-menu" popovertargetaction="hide" aria-label="Close menu">{% icon "close" %}<span>Close</span></button>
+<a class="side-brand" href="{% url 'manage:dashboard' %}">{% include "partials/_mark.html" with light=True %}<span>{{ site.site_name }}</span></a>
+<nav class="side-nav">
+<a href="{% url 'manage:dashboard' %}"{% if active == "dashboard" %} class="is-active" aria-current="page"{% endif %}>{% icon "grid" %}<span>Dashboard</span></a>
+<a href="{% url 'manage:create' %}"{% if active == "create" %} class="is-active" aria-current="page"{% endif %}>{% icon "plus" %}<span>Add a listing</span></a>
+<a href="{% url 'manage:pending' %}"{% if active == "pending" %} class="is-active" aria-current="page"{% endif %}>{% icon "clock" %}<span>Pending Listings</span>{% if nav_pending %}<span class="badge">{{ nav_pending }}</span>{% endif %}</a>
+<a href="{% url 'manage:properties' %}"{% if active == "properties" %} class="is-active" aria-current="page"{% endif %}>{% icon "building" %}<span>Properties</span></a>
+<a href="{% url 'manage:reconfirm' %}"{% if active == "reconfirm" %} class="is-active" aria-current="page"{% endif %}>{% icon "clock" %}<span>Reconfirm</span>{% if nav_reconfirm %}<span class="badge badge-amber">{{ nav_reconfirm }}</span>{% endif %}</a>
+<a href="{% url 'manage:enquiries' %}"{% if active == "enquiries" %} class="is-active" aria-current="page"{% endif %}>{% icon "chat" %}<span>Enquiries</span>{% if nav_enquiries %}<span class="badge">{{ nav_enquiries }}</span>{% endif %}</a>
+<a href="{% url 'manage:payments' %}"{% if active == "payments" %} class="is-active" aria-current="page"{% endif %}>{% icon "chat" %}<span>Payments</span>{% if nav_payments %}<span class="badge">{{ nav_payments }}</span>{% endif %}</a>
+<a href="{% url 'manage:agents' %}"{% if active == "agents" %} class="is-active" aria-current="page"{% endif %}>{% icon "building" %}<span>Agents</span>{% if nav_agents %}<span class="badge">{{ nav_agents }}</span>{% endif %}</a>
+<a href="{% url 'manage:locations' %}"{% if active == "locations" %} class="is-active" aria-current="page"{% endif %}>{% icon "pin" %}<span>Locations</span>{% if nav_locations %}<span class="badge">{{ nav_locations }}</span>{% endif %}</a>
+<a href="{% url 'manage:reports' %}"{% if active == "reports" %} class="is-active" aria-current="page"{% endif %}>{% icon "flag" %}<span>Reports</span>{% if nav_reports %}<span class="badge">{{ nav_reports }}</span>{% endif %}</a>
+<a href="{% url 'manage:activity' %}"{% if active == "activity" %} class="is-active" aria-current="page"{% endif %}>{% icon "list" %}<span>Activity</span></a>
+{% if request.user.is_superuser %}<a href="{% url 'manage:settings' %}"{% if active == "settings" %} class="is-active" aria-current="page"{% endif %}>{% icon "sliders" %}<span>Settings</span></a>{% endif %}
+</nav>
+<div class="side-foot">
+<a href="{% url 'listings:home' %}">{% icon "home" %}<span>View site</span></a>
+<form method="post" action="{% url 'manage:logout' %}">{% csrf_token %}<button type="submit">{% icon "logout" %}<span>Log out</span></button></form>
+<p class="side-user">{{ request.user.get_username }}</p>
+</div>
+</aside>
+<main id="main" class="admin-main" tabindex="-1">
+{% if messages %}{% for message in messages %}<div class="alert alert-{{ message.tags|default:'info' }}" role="status">{% icon "info" %}<span>{{ message }}</span></div>{% endfor %}{% endif %}
+{% block content %}{% endblock %}
+</main>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

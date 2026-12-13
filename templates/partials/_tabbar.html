@@ -1,0 +1,9 @@
+{% load zimstay %}
+{% with here=request.resolver_match.view_name %}
+<nav class="tabbar" aria-label="Quick links">
+<a href="{% url 'listings:home' %}"{% if here == "listings:home" %} class="is-active" aria-current="page"{% endif %}>{% icon "home" %}<span>Home</span></a>
+<a href="{% url 'listings:rentals' %}"{% if here == "listings:search" or here == "listings:detail" or here == "listings:rentals" or here == "listings:city" or here == "listings:place" %} class="is-active" aria-current="page"{% endif %}>{% icon "search" %}<span>Browse</span></a>
+<a href="{% url 'listings:favourites' %}"{% if here == "listings:favourites" %} class="is-active" aria-current="page"{% endif %}><span class="tab-ico">{% icon "heart" %}<span class="fav-count" data-fav-count hidden>0</span></span><span>Saved</span></a>
+<a class="tab-cta" href="{% url 'submissions:submit' %}"{% if here == "submissions:submit" %} aria-current="page"{% endif %}>{% icon "upload" %}<span>List</span></a>
+</nav>
+{% endwith %}

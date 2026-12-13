@@ -1,0 +1,38 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<h1 class="h1">Reports</h1>
+<form class="toolbar" method="get" action="{% url 'manage:reports' %}">
+<div class="field"><label for="q">Search</label><input type="search" id="q" name="q" value="{{ q }}" placeholder="Reference, listing or words in the details"></div>
+<div class="field"><label for="status">Status</label><select id="status" name="status"><option value="">All</option>{% for value, label in statuses %}<option value="{{ value }}"{% if status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<button class="btn btn-primary" type="submit">Filter</button>
+{% if q or status %}<a class="btn btn-secondary" href="{% url 'manage:reports' %}">Clear</a>{% endif %}
+</form>
+<p class="muted" aria-live="polite">{{ count }} report{{ count|pluralize }}{% if open_count %} &middot; <strong>{{ open_count }} open</strong>{% endif %}</p>
+{% if page.object_list %}
+<section class="card-box">
+<ul class="queue">
+{% for r in page %}
+<li class="qrow{% if r.status == 'open' %} enq-new{% endif %}">
+<div class="qthumb">{% with c=r.listing.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="">{% else %}<span class="noimg">{% icon "flag" %}</span>{% endif %}{% endwith %}</div>
+<div class="qmain">
+<a class="qtitle" href="{% url 'manage:report' r.pk %}">{{ r.reference }} &middot; {{ r.get_reason_display }}</a>
+<p class="qmeta">{{ r.listing.reference }} &middot; {{ r.listing.title }} &middot; <span title="{{ r.created_at|fmt_date }}">{{ r.created_at|ago }}</span></p>
+<p class="qflags"><span class="status-chip st-report-{{ r.status }}">{{ r.get_status_display }}</span></p>
+</div>
+<div class="qactions"><a class="btn btn-outline btn-sm" href="{% url 'manage:report' r.pk %}">Open</a></div>
+</li>
+{% endfor %}
+</ul>
+</section>
+{% if page.paginator.num_pages > 1 %}
+<nav class="pagination" aria-label="Pages">
+{% if page.has_previous %}<a class="btn btn-secondary" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ page.previous_page_number }}">Previous</a>{% endif %}
+<span class="page-now">Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+{% if page.has_next %}<a class="btn btn-secondary" href="?{% if keep %}{{ keep }}&amp;{% endif %}page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="empty"><h3 class="h3">{% if q or status %}No reports match{% else %}No reports yet{% endif %}</h3><p>{% if q or status %}Try a different search or clear the filters.{% else %}Reports about listings appear here and in your email.{% endif %}</p>{% if q or status %}<a class="btn btn-primary" href="{% url 'manage:reports' %}">Clear filters</a>{% endif %}</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,1 @@
+{% autoescape off %}Hi ZimKhaya, I just sent an introduction request for listing {{ listing.reference }} ({{ listing.title }}, {{ price }}/month, {{ listing.suburb.name }}). My enquiry reference is {{ enquiry_ref }}.{% endautoescape %}

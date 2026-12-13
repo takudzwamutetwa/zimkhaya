@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="container section narrow prose">
+<nav class="crumbs" aria-label="Breadcrumbs"><ol><li><a href="{% url 'listings:home' %}">{% icon "home" "icon icon-sm" %}<span>Home</span></a></li><li><a href="{{ request.get_full_path }}" aria-current="page">Privacy</a></li></ol></nav>
+<h1 class="h1">Privacy</h1>
+<p>ZimKhaya collects only what it needs to connect people with places to rent.</p>
+<h2 class="h2">What we collect</h2>
+<ul>
+<li><strong>Listers:</strong> name, mobile number, optional email and street address, and the property details and photos. Your phone number, email and street address are never shown publicly.</li>
+<li><strong>Seekers:</strong> name, mobile number and an optional message when you request an introduction.</li>
+<li><strong>Reporters:</strong> the reason and details you give, and your mobile number only if you choose to add it.</li>
+<li><strong>Photos:</strong> we re-save every photo, which removes hidden data such as location.</li>
+</ul>
+<h2 class="h2">How we use it</h2>
+<p>We use your details to review listings, check availability and arrange introductions. When you request an introduction, you agree that we may share your name and phone number with the lister.</p>
+<h2 class="h2">How long we keep it</h2>
+<ul>
+<li>Live and paused listings: while they are in use.</li>
+<li>Rejected submissions and their photos: 90 days.</li>
+<li>Rented and archived listings: photos are deleted after 12 months.</li>
+<li>Introduction requests: personal details are deleted 12 months after the request is closed.</li>
+<li>Reports about a listing: the reporter's phone number and details are deleted 12 months after the report is closed.</li>
+<li>Activity records kept for safety: 24 months.</li>
+</ul>
+<h2 class="h2">Your choices</h2>
+<p>You can ask us to remove or correct your details at any time by messaging us.</p>
+</div>
+{% endblock %}

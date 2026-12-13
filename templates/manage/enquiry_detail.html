@@ -1,0 +1,82 @@
+{% extends "manage/base.html" %}
+{% load zimstay %}
+{% block content %}
+<div class="detail-head">
+<div>
+<h1 class="h1">{{ enquiry.reference }}</h1>
+<p class="qmeta"><span class="status-chip st-{{ enquiry.status }}">{{ enquiry.get_status_display }}</span> &middot; received {{ enquiry.created_at|fmt_date }}{% if responded_minutes is not None %} &middot; first action after {{ responded_minutes }} minute{{ responded_minutes|pluralize }}{% endif %}</p>
+</div>
+<a class="btn btn-outline" href="{% url 'manage:enquiries' %}">All enquiries</a>
+</div>
+
+<div class="review-grid">
+<div class="review-main">
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "phone" %}</span><h2>Seeker</h2></div>
+<div class="box-body">
+<dl class="specs specs-1">
+<div><dt>Name</dt><dd>{{ enquiry.seeker_name }}</dd></div>
+<div><dt>Phone</dt><dd>{{ enquiry.seeker_phone|national }}</dd></div>
+<div><dt>Agreed to share details with the lister</dt><dd>{{ enquiry.consent_share_at|fmt_date }}</dd></div>
+</dl>
+{% if enquiry.message %}<h3 class="h3">Message</h3><div class="prose">{{ enquiry.message|linebreaks }}</div>{% else %}<p class="muted">No message.</p>{% endif %}
+<p class="btn-row"><a class="btn btn-outline" href="tel:{{ seeker_tel }}">{% icon "phone" %}<span>Call</span></a></p>
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "home" %}</span><h2>Listing</h2></div>
+<div class="box-body">
+<p><a class="qtitle" href="{% url 'manage:detail' listing.pk %}">{{ listing.reference }} &middot; {{ listing.title }}</a></p>
+<p class="qmeta">{{ price }} / month &middot; {{ listing.location_label }} &middot; <span class="status-chip st-{{ listing.status }}">{{ listing.get_status_display }}</span></p>
+{% if not listing_live %}<div class="alert alert-warning">{% icon "warning" %}<span>This listing is not live any more. Tell the seeker, and suggest something similar.</span></div>{% endif %}
+<dl class="specs specs-1">
+<div><dt>Lister</dt><dd>{{ listing.lister_name }}, {{ listing.lister_phone|national }}</dd></div>
+</dl>
+<p class="btn-row"><a class="btn btn-outline" href="tel:{{ lister_tel }}">{% icon "phone" %}<span>Call lister</span></a></p>
+</div>
+</section>
+</div>
+
+<div class="review-side">
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "chat" %}</span><h2>Contact</h2></div>
+<div class="box-body actions">
+<a class="btn btn-primary btn-block" href="{{ lister_wa }}" rel="noopener">{% icon "chat" %}<span>1. WhatsApp the lister</span></a>
+<p class="hint">Checks that the place is still available.</p>
+<a class="btn btn-primary btn-block" href="{{ seeker_wa }}" rel="noopener">{% icon "chat" %}<span>2. WhatsApp the seeker</span></a>
+<p class="hint">Introduces them once the lister says yes.</p>
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "check" %}</span><h2>Status</h2></div>
+<div class="box-body">
+<form method="post" action="{% url 'manage:enquiry_act' enquiry.pk %}">{% csrf_token %}<input type="hidden" name="action" value="status">
+<div class="field"><label for="status">Set status</label><select id="status" name="status">{% for value, label in statuses %}<option value="{{ value }}"{% if enquiry.status == value %} selected{% endif %}>{{ label }}</option>{% endfor %}</select></div>
+<div class="field"><label for="note">Note about this change <span class="opt">(optional)</span></label><input type="text" id="note" name="note" maxlength="500"></div>
+<button class="btn btn-primary" type="submit">Save status</button>
+</form>
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "list" %}</span><h2>Notes</h2></div>
+<div class="box-body">
+<form method="post" action="{% url 'manage:enquiry_act' enquiry.pk %}">{% csrf_token %}<input type="hidden" name="action" value="notes">
+<label class="sr-only" for="admin_notes">Notes</label>
+<textarea id="admin_notes" name="admin_notes" rows="4" maxlength="2000">{{ enquiry.admin_notes }}</textarea>
+<p class="hint">Only staff can see these notes.</p>
+<button class="btn btn-secondary" type="submit">Save notes</button></form>
+</div>
+</section>
+
+<section class="card-box">
+<div class="bar"><span class="bar-icon">{% icon "clock" %}</span><h2>History</h2></div>
+<ul class="trail">
+{% for row in trail %}<li><strong>{{ row.action|label }}</strong>{% if row.from_value or row.to_value %} <span class="muted">{{ row.from_value }} &rarr; {{ row.to_value }}</span>{% endif %}<br><span class="muted">{{ row.created_at|fmt_date }} &middot; {{ row.actor_label }}</span>{% if row.note %}<br>{{ row.note }}{% endif %}</li>{% empty %}<li class="muted">No history yet.</li>{% endfor %}
+</ul>
+</section>
+</div>
+</div>
+{% endblock %}

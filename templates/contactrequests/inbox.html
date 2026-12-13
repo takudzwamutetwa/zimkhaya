@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% load static zimstay %}
+{% block content %}
+<div class="container section">
+<h1 class="h1">Requests</h1>
+{% include "accounts/_tabs.html" %}
+{% if requests %}
+<ul class="acct-list">
+{% for r in requests %}
+<li class="acct-item">
+<div class="acct-body">
+<p class="summary-title">{{ r.seeker_name }} <span class="chip">{{ r.get_status_display }}</span></p>
+<p class="muted">{{ r.reference }} · {{ r.listing.title }} · {{ r.created_at|ago }}</p>
+{% if r.message %}<p class="req-msg">{{ r.message }}</p>{% endif %}
+{% if r.status == "pending" %}
+<p class="hint">Accept only if the place is still available and you agree to share your number once the seeker has paid. Answer by {{ r.expires_at|date:"j M" }}.</p>
+<div class="btn-row">
+<form method="post" action="{% url 'contactrequests:decide' r.pk %}">{% csrf_token %}<input type="hidden" name="action" value="accept"><button class="btn btn-primary" type="submit">Accept</button></form>
+<button type="button" class="btn btn-outline" data-open-dialog="decline-{{ r.pk }}">Decline</button>
+</div>
+<dialog id="decline-{{ r.pk }}" class="confirm" closedby="any" aria-labelledby="decline-{{ r.pk }}-h">
+<form method="post" action="{% url 'contactrequests:decide' r.pk %}">
+{% csrf_token %}<input type="hidden" name="action" value="decline">
+<h2 class="h3" id="decline-{{ r.pk }}-h">Decline this request?</h2>
+<p>{{ r.seeker_name }} will be told you declined. No contact details are shared.</p>
+<div class="btn-row"><button class="btn btn-danger" type="submit">Decline</button><button class="btn btn-outline" type="button" data-close-dialog>Keep it</button></div>
+</form>
+</dialog>
+{% elif r.status == "accepted" %}
+<p class="hint">Waiting for the seeker to pay the contact fee. Their number is released to you once our team confirms it.</p>
+{% elif r.status == "unlocked" %}
+<p>Phone: <strong>{{ r.unlock.seeker_phone|national }}</strong></p>
+<a class="btn btn-primary" href="tel:{{ r.unlock.seeker_phone }}">{% icon "phone" %}<span>Call</span></a>
+{% endif %}
+</div>
+</li>
+{% endfor %}
+</ul>
+{% else %}
+<div class="panel"><p>No requests yet. They appear here and by email.</p></div>
+{% endif %}
+</div>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/confirm_dialog.js' %}" defer></script>{% endblock %}

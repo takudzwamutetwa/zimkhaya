@@ -1,0 +1,17 @@
+{
+  "name": "ZimKhaya",
+  "short_name": "ZimKhaya",
+  "description": "Find rooms, cottages, flats and houses to rent across Zimbabwe.",
+  "id": "/",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FAF8F3",
+  "theme_color": "#073B2D",
+  "lang": "en",
+  "icons": [
+    {"src": "/static/img/icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "/static/img/icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "/static/img/icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}

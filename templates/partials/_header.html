@@ -1,0 +1,21 @@
+{% load zimstay %}
+{% with here=request.resolver_match.view_name %}
+<header class="site-header">
+<div class="container header-row">
+<a class="brand" href="{% url 'listings:home' %}" aria-label="{{ site.site_name }} home">
+{% include "partials/_mark.html" with light=True %}<span class="brand-name">{{ site.site_name }}</span>
+</a>
+<button type="button" class="menu-btn" popovertarget="site-nav" aria-label="Open menu">{% icon "menu" %}<span>Menu</span></button>
+<nav class="site-nav" id="site-nav" popover aria-label="Main">
+<button type="button" class="menu-close" popovertarget="site-nav" popovertargetaction="hide" aria-label="Close menu">{% icon "close" %}<span>Close</span></button>
+<a href="{% url 'listings:home' %}"{% if here == "listings:home" %} class="is-active" aria-current="page"{% endif %}>{% icon "home" %}<span>Home</span></a>
+<a href="{% url 'listings:rentals' %}"{% if here == "listings:search" or here == "listings:detail" or here == "listings:rentals" or here == "listings:city" or here == "listings:place" %} class="is-active" aria-current="page"{% endif %}>Browse</a>
+<a href="{% url 'core:help' %}"{% if here == "core:help" %} class="is-active" aria-current="page"{% endif %}>Help</a>
+<a class="fav-link{% if here == 'listings:favourites' %} is-active{% endif %}" href="{% url 'listings:favourites' %}" aria-label="Saved places">{% icon "heart" %}<span class="fav-text">Saved</span><span class="fav-count" data-fav-count hidden>0</span></a>
+<a href="{% url 'accounts:for_agents' %}"{% if here == "accounts:for_agents" %} class="is-active" aria-current="page"{% endif %}>For agents</a>
+{% if request.user.is_authenticated and request.user.profile and not request.user.is_staff %}<a href="{% url 'accounts:dashboard' %}"{% if here == "accounts:dashboard" %} class="is-active" aria-current="page"{% endif %}>My account</a>{% else %}<a href="{% url 'accounts:login' %}">Sign in</a>{% endif %}
+<a class="btn btn-accent" href="{% url 'submissions:submit' %}">List accommodation</a>
+</nav>
+</div>
+</header>
+{% endwith %}

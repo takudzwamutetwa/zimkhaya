@@ -1,0 +1,19 @@
+{% load zimstay %}
+<li class="qrow">
+<div class="qthumb">{% with c=listing.cover %}{% if c %}<img src="{{ c.image_thumb.url }}" width="400" height="300" alt="">{% else %}<span class="noimg">{% icon "image" %}</span>{% endif %}{% endwith %}</div>
+<div class="qmain">
+<a class="qtitle" href="{% url 'manage:detail' listing.pk %}">{{ listing.title }}</a>
+<p class="qmeta">{{ listing.reference }} &middot; {{ listing.suburb.name }} &middot; {{ listing.price_usd|usd }} &middot; {{ listing.lister_name }}</p>
+<p class="qflags"><span class="status-chip {% if paused_row %}st-paused{% else %}st-pending{% endif %}">{% if paused_row %}Paused{% else %}Not confirmed for {{ listing.days_unconfirmed }} day{{ listing.days_unconfirmed|pluralize }}{% endif %}</span><span class="muted" title="{{ listing.confirmed_on|fmt_date }}">last confirmed {{ listing.confirmed_on|fmt_date }}</span>{% if listing.last_reminder %}<span class="muted">&middot; reminded {{ listing.last_reminder|ago }}</span>{% endif %}</p>
+</div>
+<div class="qactions">
+<a class="btn btn-primary btn-sm" href="{{ listing.reminder_url }}" rel="noopener">{% icon "chat" %}<span>WhatsApp reminder</span></a>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reminded"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-secondary btn-sm" type="submit">Mark reminded</button></form>
+{% if paused_row %}
+<a class="btn btn-outline btn-sm" href="{% url 'manage:detail' listing.pk %}">Open to resume</a>
+{% else %}
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="reconfirm"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline btn-sm" type="submit">Still available</button></form>
+<form method="post" action="{% url 'manage:act' listing.pk %}">{% csrf_token %}<input type="hidden" name="action" value="rented"><input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="btn btn-outline btn-sm" type="submit">Rented</button></form>
+{% endif %}
+</div>
+</li>

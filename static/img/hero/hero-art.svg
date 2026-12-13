@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 720" preserveAspectRatio="xMidYMid slice" role="img" aria-hidden="true">
+<defs>
+<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0b4d3a"/><stop offset=".55" stop-color="#2f8f6a"/><stop offset=".85" stop-color="#f1c27a"/><stop offset="1" stop-color="#f6ae3c"/></linearGradient>
+<radialGradient id="sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff3cf"/><stop offset="1" stop-color="#f6ae3c" stop-opacity="0"/></radialGradient>
+<linearGradient id="grass" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2d7a4f"/><stop offset="1" stop-color="#0f4a35"/></linearGradient>
+</defs>
+<rect width="1600" height="720" fill="url(#sky)"/>
+<circle cx="1230" cy="430" r="230" fill="url(#sun)"/><circle cx="1230" cy="430" r="62" fill="#fff0c8"/>
+<path d="M0 470 Q220 380 430 450 T860 440 T1280 455 T1600 420 V720 H0Z" fill="#1d6b50" opacity=".55"/>
+<path d="M0 520 Q300 450 620 510 T1240 505 T1600 490 V720 H0Z" fill="#14573f" opacity=".8"/>
+<!-- jacaranda trees -->
+<g>
+<rect x="150" y="470" width="14" height="170" rx="6" fill="#4a3426"/>
+<g fill="#8f6fd0"><circle cx="157" cy="430" r="78"/><circle cx="105" cy="465" r="58"/><circle cx="212" cy="462" r="62"/></g>
+<g fill="#b093ea" opacity=".85"><circle cx="140" cy="405" r="40"/><circle cx="195" cy="440" r="34"/></g>
+<rect x="1430" y="460" width="14" height="180" rx="6" fill="#4a3426"/>
+<g fill="#8f6fd0"><circle cx="1437" cy="415" r="86"/><circle cx="1380" cy="458" r="60"/><circle cx="1494" cy="452" r="64"/></g>
+<g fill="#b093ea" opacity=".85"><circle cx="1420" cy="388" r="42"/><circle cx="1478" cy="430" r="36"/></g>
+</g>
+<!-- house -->
+<g>
+<rect x="520" y="420" width="560" height="220" fill="#f3e6cf"/>
+<rect x="520" y="420" width="560" height="14" fill="#e3d0ae"/>
+<path d="M490 424 L800 300 L1110 424Z" fill="#b5442c"/>
+<path d="M490 424 L800 300 L1110 424 L1090 424 L800 314 L510 424Z" fill="#8e3320"/>
+<rect x="770" y="520" width="60" height="120" rx="4" fill="#5a3a22"/>
+<circle cx="818" cy="582" r="4" fill="#f6ae3c"/>
+<g fill="#7fb9d6"><rect x="570" y="470" width="110" height="80" rx="3"/><rect x="920" y="470" width="110" height="80" rx="3"/></g>
+<g fill="#f3e6cf"><rect x="622" y="470" width="6" height="80"/><rect x="570" y="508" width="110" height="6"/><rect x="972" y="470" width="6" height="80"/><rect x="920" y="508" width="110" height="6"/></g>
+<rect x="745" y="494" width="110" height="10" fill="#d9c49d"/>
+<rect x="752" y="504" width="8" height="136" fill="#d9c49d"/><rect x="840" y="504" width="8" height="136" fill="#d9c49d"/>
+</g>
+<!-- boundary wall and gate -->
+<rect x="0" y="600" width="1600" height="12" fill="#e9dcc0" opacity=".0"/>
+<rect x="300" y="590" width="1000" height="60" fill="#e3d0ae"/>
+<rect x="300" y="582" width="1000" height="10" fill="#cdb78f"/>
+<g fill="#cdb78f"><rect x="300" y="560" width="24" height="90"/><rect x="1276" y="560" width="24" height="90"/><rect x="760" y="560" width="24" height="90"/><rect x="816" y="560" width="24" height="90"/></g>
+<rect x="784" y="600" width="32" height="50" fill="#2b2b2b" opacity=".85"/>
+<!-- bougainvillea -->
+<g fill="#d6336c"><circle cx="330" cy="572" r="16"/><circle cx="352" cy="560" r="13"/><circle cx="312" cy="556" r="12"/><circle cx="1270" cy="570" r="16"/><circle cx="1248" cy="560" r="13"/><circle cx="1292" cy="556" r="12"/></g>
+<rect y="640" width="1600" height="80" fill="url(#grass)"/>
+<path d="M0 650 H1600" stroke="#f1c27a" stroke-width="3" opacity=".35"/>
+</svg>

@@ -1,0 +1,1 @@
+{% autoescape off %}Hi {{ name }}, your listing {{ ref }} is now live on ZimKhaya: {{ listing_url }}. Keep your private manage link safe. You can use it to mark the place rented or reconfirm that it is still available.{% endautoescape %}

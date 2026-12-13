@@ -1,0 +1,1 @@
+{% for listing in listings %}{% include "listings/_card.html" with listing=listing %}{% empty %}<p class="empty-note" data-empty>No saved places found. Tap the heart on a listing to save it here.</p>{% endfor %}

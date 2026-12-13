@@ -1,0 +1,11 @@
+{% autoescape off %}A listing was reported.
+
+Report: {{ report.reference }}
+Listing: {{ listing.reference }} {{ listing.title }}
+Reason: {{ report.get_reason_display }}
+{% if report.details %}Details: {{ report.details }}
+{% endif %}{% if report.reporter_phone %}Reporter phone: {{ report.reporter_phone }}
+{% endif %}
+Open it here:
+{{ report_url }}
+{% endautoescape %}

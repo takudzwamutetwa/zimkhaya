@@ -1,0 +1,7 @@
+{% load zimstay %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+<label for="{{ field.id_for_label }}">{{ field.label }}{% if not field.field.required and not bare %} <span class="opt">(optional)</span>{% endif %}</label>
+{{ field }}
+{% if field.help_text %}<p class="hint" id="{{ field.auto_id }}-hint">{{ field.help_text }}</p>{% endif %}
+{% if field.errors %}<p class="error" id="{{ field.auto_id }}-error">{% icon "warning" %}<span>{{ field.errors.0 }}</span></p>{% endif %}
+</div>

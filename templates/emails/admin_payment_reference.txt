@@ -1,0 +1,4 @@
+A seeker has submitted an EcoCash reference for request {{ req.reference }}.
+
+Check it against the merchant statement, then confirm or reject it:
+{{ url }}
